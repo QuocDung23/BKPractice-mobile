@@ -1,22 +1,45 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LearningStatus } from "@/components/ui";
+import { useLeaderboard } from "@/hooks/ranking";
 import { useQuizResult } from "@/hooks/quiz";
 import { Brands } from "@/lib/themes";
 import { useAuthSession } from "@/stores/auth-session";
 
 import { QuizReviewRow } from "./quiz-review-row";
+import { RankUpCelebration } from "./rank-up-celebration";
 
 export function QuizResultView(): ReactElement {
-  const params = useLocalSearchParams<{ attemptId?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    attemptId?: string | string[];
+    rankBefore?: string | string[];
+  }>();
   const attemptId =
     typeof params.attemptId === "string" ? params.attemptId : undefined;
+  const rankBeforeParam =
+    typeof params.rankBefore === "string" ? params.rankBefore : undefined;
+  const numericRankBefore = Number(rankBeforeParam);
+  const rankBefore =
+    rankBeforeParam === "unranked"
+      ? null
+      : rankBeforeParam &&
+          /^[1-9]\d*$/.test(rankBeforeParam) &&
+          Number.isSafeInteger(numericRankBefore)
+        ? numericRankBefore
+        : undefined;
+  const hasRankSnapshot = rankBeforeParam === "unranked" || rankBefore !== undefined;
   const { status: sessionStatus } = useAuthSession();
   const request = useQuizResult(attemptId);
+  const result = request.state.status === "success"
+    ? request.state.data.summary
+    : null;
+  const shouldCheckRank = hasRankSnapshot && (result?.xpAwarded ?? 0) > 0;
+  const rankRequest = useLeaderboard("week", 1, shouldCheckRank);
+  const [rankUpDismissed, setRankUpDismissed] = useState(false);
   if (sessionStatus === "signedOut") return <Redirect href="/sign-in" />;
   if (!attemptId) return <Redirect href="/quizzes" />;
 
@@ -36,8 +59,17 @@ export function QuizResultView(): ReactElement {
   }
 
   const attempt = request.state.data;
-  const result = attempt.summary;
   if (!result) return <Redirect href="/quizzes" />;
+
+  const rankAfter =
+    rankRequest.state.status === "success"
+      ? rankRequest.state.data.me.rank
+      : undefined;
+  const hasRankedUp =
+    shouldCheckRank &&
+    rankAfter !== undefined &&
+    rankAfter !== null &&
+    (rankBefore === null || (rankBefore !== undefined && rankAfter < rankBefore));
 
   const review = attempt.questions.map((question, index) => ({
     number: index + 1,
@@ -52,6 +84,13 @@ export function QuizResultView(): ReactElement {
 
   return (
     <SafeAreaView className="flex-1 bg-surface">
+      {hasRankedUp && !rankUpDismissed ? (
+        <RankUpCelebration
+          rank={rankAfter}
+          xpAwarded={result.xpAwarded}
+          onClose={() => setRankUpDismissed(true)}
+        />
+      ) : null}
       <View className="flex-1 bg-background">
         <ScrollView
           className="flex-1 bg-background"

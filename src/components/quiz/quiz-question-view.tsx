@@ -12,31 +12,33 @@ import {
   useState,
   type ReactElement,
 } from "react";
-import {
-  Animated,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Animated, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LearningStatus } from "@/components/ui";
 import type { QuizAnswerFeedback } from "@/domain/quiz";
 import { describeLearningFailure } from "@/hooks/learning";
 import { useQuizAttempt } from "@/hooks/quiz";
+import { useLeaderboard } from "@/hooks/ranking";
 import { Brands } from "@/lib/themes";
 import { useAuthSession } from "@/stores/auth-session";
 
 import { QuizExitConfirmation } from "./quiz-exit-confirmation";
 
 export function QuizQuestionView(): ReactElement {
-  const params = useLocalSearchParams<{ quizId?: string | string[]; attemptId?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    quizId?: string | string[];
+    attemptId?: string | string[];
+  }>();
   const quizId = typeof params.quizId === "string" ? params.quizId : undefined;
-  const attemptId = typeof params.attemptId === "string" ? params.attemptId : undefined;
+  const attemptId =
+    typeof params.attemptId === "string" ? params.attemptId : undefined;
   const { status: sessionStatus } = useAuthSession();
   const { state, retry, answer, finish } = useQuizAttempt(quizId, attemptId);
-  const [currentQuestionId, setCurrentQuestionId] = useState<string | null>(null);
+  const rankSnapshot = useLeaderboard("week", 1, Boolean(quizId));
+  const [currentQuestionId, setCurrentQuestionId] = useState<string | null>(
+    null,
+  );
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [feedbackByQuestionId, setFeedbackByQuestionId] = useState<
     Record<string, QuizAnswerFeedback>
@@ -48,10 +50,15 @@ export function QuizQuestionView(): ReactElement {
   const [finishError, setFinishError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
-  const [isExitConfirmationVisible, setIsExitConfirmationVisible] = useState(false);
-  const [pendingExitAction, setPendingExitAction] = useState<(() => void) | null>(null);
+  const [isExitConfirmationVisible, setIsExitConfirmationVisible] =
+    useState(false);
+  const [pendingExitAction, setPendingExitAction] = useState<
+    (() => void) | null
+  >(null);
   const [allowRouteRemoval, setAllowRouteRemoval] = useState(false);
-  const [finishedAttemptId, setFinishedAttemptId] = useState<string | null>(null);
+  const [finishedAttemptId, setFinishedAttemptId] = useState<string | null>(
+    null,
+  );
   const isExitDialogOpen = useRef(false);
   const exitWasConfirmed = useRef(false);
   const exitWasCanceled = useRef(false);
@@ -59,15 +66,20 @@ export function QuizQuestionView(): ReactElement {
   const [panelOpacity] = useState(() => new Animated.Value(0));
   const attemptData = state.status === "success" ? state.data : null;
   const hasInProgressAttempt =
-    sessionStatus === "signedIn" && attemptData?.attempt.status === "IN_PROGRESS";
+    sessionStatus === "signedIn" &&
+    attemptData?.attempt.status === "IN_PROGRESS";
   const firstUnansweredIndex = attemptData
-    ? attemptData.attempt.questions.findIndex((question) => question.feedback === null)
+    ? attemptData.attempt.questions.findIndex(
+        (question) => question.feedback === null,
+      )
     : -1;
   const currentQuestionIndex = attemptData
     ? currentQuestionId
       ? Math.max(
           0,
-          attemptData.attempt.questions.findIndex((question) => question.id === currentQuestionId),
+          attemptData.attempt.questions.findIndex(
+            (question) => question.id === currentQuestionId,
+          ),
         )
       : firstUnansweredIndex < 0
         ? attemptData.attempt.questions.length - 1
@@ -75,7 +87,7 @@ export function QuizQuestionView(): ReactElement {
     : -1;
   const question = attemptData?.attempt.questions[currentQuestionIndex];
   const feedback = question
-    ? feedbackByQuestionId[question.id] ?? question.feedback
+    ? (feedbackByQuestionId[question.id] ?? question.feedback)
     : null;
 
   const hasFeedback = feedback !== null;
@@ -96,7 +108,12 @@ export function QuizQuestionView(): ReactElement {
   const showQuizResult = (attemptId: string): void => {
     setAllowRouteRemoval(true);
     disableRemovalPrevention();
-    router.replace({ pathname: "/quiz-result", params: { attemptId } });
+    const params: { attemptId: string; rankBefore?: string } = { attemptId };
+    if (rankSnapshot.state.status === "success") {
+      const rank = rankSnapshot.state.data.me.rank;
+      params.rankBefore = rank === null ? "unranked" : String(rank);
+    }
+    router.replace({ pathname: "/quiz-result", params });
   };
 
   useEffect(() => {
@@ -163,7 +180,11 @@ export function QuizQuestionView(): ReactElement {
 
   const { quiz, attempt } = state.data;
   if (attempt.status === "FINISHED") {
-    return <Redirect href={{ pathname: "/quiz-result", params: { attemptId: attempt.id } }} />;
+    return (
+      <Redirect
+        href={{ pathname: "/quiz-result", params: { attemptId: attempt.id } }}
+      />
+    );
   }
 
   if (!question) {
@@ -197,7 +218,10 @@ export function QuizQuestionView(): ReactElement {
     setIsChecking(true);
     try {
       const result = await answer(attempt.id, question.id, optionId);
-      setFeedbackByQuestionId((current) => ({ ...current, [question.id]: result }));
+      setFeedbackByQuestionId((current) => ({
+        ...current,
+        [question.id]: result,
+      }));
       setSelectedOptionId(null);
     } catch (error: unknown) {
       setAnswerError(describeLearningFailure(error));
@@ -217,7 +241,9 @@ export function QuizQuestionView(): ReactElement {
     if (!isLastQuestion) {
       setSelectedOptionId(null);
       setAnswerError(null);
-      setCurrentQuestionId(attempt.questions[currentQuestionIndex + 1]?.id ?? null);
+      setCurrentQuestionId(
+        attempt.questions[currentQuestionIndex + 1]?.id ?? null,
+      );
       return;
     }
 
@@ -229,7 +255,8 @@ export function QuizQuestionView(): ReactElement {
         exitWasConfirmed.current ||
         isExitDialogOpen.current ||
         exitWasCanceled.current
-      ) return;
+      )
+        return;
       showQuizResult(attempt.id);
     } catch (error: unknown) {
       setFinishError(describeLearningFailure(error).message);
@@ -262,7 +289,11 @@ export function QuizQuestionView(): ReactElement {
           </Text>
           {attempt.difficulty && (
             <Text className="rounded-full bg-surface px-3 py-1 text-xs font-brand-medium text-text">
-              {attempt.difficulty === "EASY" ? "Dễ" : attempt.difficulty === "MEDIUM" ? "Trung bình" : "Khó"}
+              {attempt.difficulty === "EASY"
+                ? "Dễ"
+                : attempt.difficulty === "MEDIUM"
+                  ? "Trung bình"
+                  : "Khó"}
             </Text>
           )}
         </View>
@@ -273,8 +304,12 @@ export function QuizQuestionView(): ReactElement {
           {attempt.questions.map((item, index) => {
             const result = feedbackByQuestionId[item.id] ?? item.feedback;
             const segmentColor = result
-              ? result.isCorrect ? "bg-primary" : "bg-error"
-              : index === currentQuestionIndex ? "bg-signInAccent" : "bg-progressTrack";
+              ? result.isCorrect
+                ? "bg-primary"
+                : "bg-error"
+              : index === currentQuestionIndex
+                ? "bg-signInAccent"
+                : "bg-progressTrack";
 
             return (
               <View
@@ -321,7 +356,9 @@ export function QuizQuestionView(): ReactElement {
                 accessibilityRole="radio"
                 accessibilityLabel={`${letter}, ${option.content}${isCorrect ? ", correct answer" : isWrongSelection ? ", incorrect answer" : ""}`}
                 accessibilityState={{
-                  checked: feedback?.selectedOptionId === option.id || isPendingSelection,
+                  checked:
+                    feedback?.selectedOptionId === option.id ||
+                    isPendingSelection,
                   disabled: isDisabled,
                 }}
                 disabled={isDisabled}
@@ -377,10 +414,13 @@ export function QuizQuestionView(): ReactElement {
             accessibilityRole="button"
             accessibilityLabel={answerError ? "Retry answer" : "Continue"}
             accessibilityState={{
-              disabled: !selectedOptionId || isChecking || !answerError?.retryable,
+              disabled:
+                !selectedOptionId || isChecking || !answerError?.retryable,
             }}
             disabled={
-              !selectedOptionId || isChecking || (Boolean(answerError) && !answerError?.retryable)
+              !selectedOptionId ||
+              isChecking ||
+              (Boolean(answerError) && !answerError?.retryable)
             }
             onPress={() => {
               if (selectedOptionId) void submitAnswer(selectedOptionId);
@@ -407,12 +447,18 @@ export function QuizQuestionView(): ReactElement {
             <View className="flex-row items-center gap-2">
               <SymbolView
                 name={{
-                  ios: feedback.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill",
+                  ios: feedback.isCorrect
+                    ? "checkmark.circle.fill"
+                    : "xmark.circle.fill",
                   android: feedback.isCorrect ? "check_circle" : "cancel",
                   web: feedback.isCorrect ? "check_circle" : "cancel",
                 }}
                 size={23}
-                tintColor={feedback.isCorrect ? Brands.colors.success : Brands.colors.error}
+                tintColor={
+                  feedback.isCorrect
+                    ? Brands.colors.success
+                    : Brands.colors.error
+                }
               />
               <Text
                 accessibilityLiveRegion="polite"
@@ -436,7 +482,13 @@ export function QuizQuestionView(): ReactElement {
             ) : null}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={isFinishing ? "Finishing quiz" : isLastQuestion ? "See results" : "Continue"}
+              accessibilityLabel={
+                isFinishing
+                  ? "Finishing quiz"
+                  : isLastQuestion
+                    ? "See results"
+                    : "Continue"
+              }
               accessibilityState={{ disabled: isFinishing }}
               disabled={isFinishing}
               onPress={() => void continueQuiz()}

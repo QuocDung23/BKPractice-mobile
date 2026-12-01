@@ -12,9 +12,10 @@ const PAGE_SIZE = 10;
 export function useLeaderboard(
   period: LeaderboardPeriod,
   page: number,
+  enabled = true,
 ): LearningRequestResult<LeaderboardPage> {
   const { session } = useAuthSession();
-  const key = session
+  const key = enabled && session
     ? `leaderboard:${session.user.userId}:${period}:${page}`
     : undefined;
   return useLearningRequest(key, (token) =>
