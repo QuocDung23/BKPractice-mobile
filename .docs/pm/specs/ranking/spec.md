@@ -1,7 +1,7 @@
 # MOB-RANK-001 — Bảng xếp hạng XP trên mobile
 
-Trạng thái: Draft  
-Ngày: 2026-11-26
+Trạng thái: Approved  
+Ngày: 2026-11-30
 
 ## Mục tiêu và phạm vi
 
@@ -54,6 +54,7 @@ type LeaderboardEntry = {
   rank: number | null;
   xp: number;
   solved: number;
+  quizzesPassed: number;
 };
 
 type LeaderboardResponse = {
@@ -71,13 +72,16 @@ type LeaderboardResponse = {
 ```
 
 `rank` chỉ có thể `null` ở `me`: người xem đủ điều kiện nhưng chưa có XP trong kỳ sẽ nhận `rank: null`,
-`xp: 0`, `solved: 0`. `top` có thể có ít hơn ba phần tử. `rows` được phân trang độc lập sau Top 3;
+`xp: 0`, `solved: 0`, `quizzesPassed: 0`. `top` có thể có ít hơn ba phần tử. `rows` được phân trang độc lập sau Top 3;
 `totalItems` không phải tổng số người trong toàn bảng. Backend giới hạn trang vượt quá cuối về trang
 cuối hợp lệ. Thứ tự response là thứ tự xếp hạng chính thức; client không sắp xếp lại.
 
-Backend xếp sinh viên đang hoạt động có XP từ bài đã giải trong kỳ trên bài đã xuất bản, chưa xóa.
-XP giảm dần; khi bằng XP, thời điểm giải gần nhất trong kỳ sớm hơn đứng trước, sau đó dùng ID tăng
-dần. Kỳ tuần bắt đầu thứ Hai và kỳ tháng bắt đầu ngày 1 theo giờ Việt Nam; `from` inclusive, `to`
+Backend xếp sinh viên đang hoạt động theo tổng XP từ Problem và Quiz trong kỳ. Chỉ tính nội dung
+đang xuất bản và chưa xóa. XP Problem được ghi theo `solvedAt`, XP Quiz theo `finishedAt` của
+lượt được thưởng. `solved` đếm Problem đã giải có XP được tính vào kỳ. `quizzesPassed` đếm
+lượt pass Quiz đầu tiên được thưởng XP trong kỳ, nên pass lại hoặc pass trước rollout không tăng số này.
+Khi bằng XP, người có thời điểm nhận khoản XP gần nhất sớm hơn đứng trước. Nếu vẫn bằng, API
+xếp theo ID tăng dần. Kỳ tuần bắt đầu thứ Hai và kỳ tháng bắt đầu ngày 1 theo giờ Việt Nam; `from` inclusive, `to`
 exclusive. Hồ sơ hàng công khai chỉ gồm `displayName` và `avatar` cùng ID cần để định danh bản ghi.
 
 ### Lỗi đã xác nhận
@@ -93,7 +97,7 @@ exclusive. Hồ sơ hàng công khai chỉ gồm `displayName` và `avatar` cùn
 
 API client hiện ánh xạ lỗi theo status và không giữ `code` backend trong `AuthFailure`; nếu cần phân
 biệt hai mã `403` trên bằng thông báo khác nhau thì phải cập nhật riêng hợp đồng xử lý lỗi trước khi
-triển khai. Phạm vi Draft này chỉ yêu cầu trạng thái không có quyền chung.
+triển khai. Phạm vi đã duyệt chỉ yêu cầu trạng thái không có quyền chung.
 
 ## Yêu cầu chức năng
 
@@ -105,13 +109,13 @@ triển khai. Phạm vi Draft này chỉ yêu cầu trạng thái không có quy
 - **MOB-RANK-FR-003 — Đọc bảng và phân trang:** Gửi `page` và `limit=10`. Hiển thị Top 3 riêng với
   danh sách từ hạng 4; cung cấp điều khiển trang tiếp/trước khi còn trang. Tổng số trang tính từ
   `totalItems` và `limit`, không cộng Top 3. Dùng `page` backend trả về làm trang hiện hành.
-- **MOB-RANK-FR-004 — Hiển thị nguồn thật:** Render `rank`, `displayName`, `avatar`, `xp` và `solved`
-  từ response. Avatar `null` dùng initials từ tên hiển thị. Không tạo tên, điểm, số bài, hạng hoặc
+- **MOB-RANK-FR-004 — Hiển thị nguồn thật:** Render `rank`, `displayName`, `avatar`, `xp`, `solved` và `quizzesPassed`
+  từ response. Hiển thị riêng số Problem đã giải và số Quiz được thưởng XP trong kỳ. Avatar `null` dùng initials từ tên hiển thị. Không tạo tên, điểm, số bài, hạng hoặc
   biến động thứ hạng giả; không sắp xếp lại response.
 - **MOB-RANK-FR-005 — Vị trí người xem:** Dùng `me` để người xem luôn tìm được vị trí của mình.
   Người dùng chỉ xuất hiện một lần: dùng Top 3 nếu hạng 1–3; dùng hàng trong trang nếu hàng đó đang
   hiển thị; nếu không nằm trong phần đang hiển thị thì dùng thẻ cá nhân ghim như thiết kế hiện tại.
-  Khi `me.rank` là `null`, hiển thị trạng thái chưa được xếp hạng cùng 0 XP và 0 bài.
+  Khi `me.rank` là `null`, hiển thị trạng thái chưa được xếp hạng cùng 0 XP, 0 Problem và 0 Quiz.
 - **MOB-RANK-FR-006 — Trạng thái tải và lỗi:** Có trạng thái đang tải, lỗi có thể thử lại, lỗi không
   có quyền và trạng thái rỗng. Lỗi response không hợp lệ không được chuyển thành danh sách rỗng.
   Thử lại tải lại đúng kỳ/trang đang chọn.
@@ -131,24 +135,26 @@ triển khai. Phạm vi Draft này chỉ yêu cầu trạng thái không có quy
 | --- | --- | --- |
 | MOB-RANK-AC-001 | Mở Ranking khi có phiên `STUDENT` | Request `GET /api/leaderboard?period=week&page=1&limit=10` có Bearer; giao diện dùng dữ liệu response. |
 | MOB-RANK-AC-002 | Chuyển tuần sang tháng khi đang ở trang sau | Gửi query tháng, về trang 1, không còn mục hoặc trạng thái loading/lỗi của tuần. |
-| MOB-RANK-AC-003 | API trả Top 3, `rows`, `me` | Top 3 và trang danh sách giữ thứ tự API; điểm XP, số bài, tên và avatar khớp response. |
+| MOB-RANK-AC-003 | API trả Top 3, `rows`, `me` | Top 3 và trang danh sách giữ thứ tự API; điểm XP, số Problem, số Quiz, tên và avatar khớp response. |
 | MOB-RANK-AC-004 | `me` có hạng 1–3, ở trang hiện tại, ngoài trang hiện tại | Thông tin người xem xuất hiện đúng một lần trong phần bảng đang quan sát được. |
-| MOB-RANK-AC-005 | `me.rank=null`, bảng có hoặc không có người khác | Hiển thị 0 XP/0 bài và trạng thái chưa xếp hạng; bảng khác vẫn hiện nếu response có dữ liệu. |
+| MOB-RANK-AC-005 | `me.rank=null`, bảng có hoặc không có người khác | Hiển thị 0 XP, 0 Problem và 0 Quiz và trạng thái chưa xếp hạng; bảng khác vẫn hiện nếu response có dữ liệu. |
 | MOB-RANK-AC-006 | Có hơn 10 hàng sau Top 3 | Điều khiển trang lấy đúng `page`, `totalItems`, `limit`; trang cuối dừng đúng lúc, không tự thêm Top 3 vào tổng hàng. |
 | MOB-RANK-AC-007 | Lỗi mạng, `503`, `403`, `401` | Không hiện thành công rỗng hoặc mock; thông báo phù hợp và thử lại chỉ xuất hiện cho lỗi có thể hồi phục. `401` theo luồng refresh hiện hành. |
 | MOB-RANK-AC-008 | API trả JSON thiếu/sai kiểu trường | Hiển thị lỗi response có thể thử lại; không crash và không diễn giải thành bảng rỗng. |
 | MOB-RANK-AC-009 | Avatar `null`, Top 3 ít hơn ba người, bảng rỗng | Initials hoặc trạng thái rỗng đúng; không render dữ liệu mẫu. |
 | MOB-RANK-AC-010 | Chuyển tài khoản hoặc unmount màn | Response cũ không hiện cho user/kỳ/trang khác; không lưu response/token ngoài vòng đời phiên. |
+| MOB-RANK-AC-011 | API trả người dùng chỉ có XP từ Quiz | Vẫn hiển thị đúng hạng và XP, với `solved: 0` và `quizzesPassed` theo response. |
 
 ## Ngoài phạm vi
 
-- Thay đổi backend, xếp hạng theo lớp/khoa, bảng mọi thời gian hoặc lịch sử thứ hạng.
+- Thay đổi backend, xếp hạng theo lớp/khoa, bảng mọi thời gian hoặc lịch sử thứ hạng. Hiệu ứng thăng hạng sau Quiz để ở phạm vi riêng.
 - Cộng XP, thay quy tắc tie-break, xếp hạng theo quiz, bạn bè, hồ sơ công khai đầy đủ hoặc quản trị.
 - Thay cơ chế phiên, API Gateway, HTTP client dùng chung hoặc thêm thư viện quản lý dữ liệu.
 
-## Câu hỏi mở / giả định cần xác nhận
+## Quyết định đã duyệt
 
-Draft này giả định màn hiện tại được điều chỉnh để chỉ còn chọn tuần/tháng và xóa các bộ lọc
-`My class`/`Faculty`/`All time`, cùng nội dung tăng hạng giả. Nếu sản phẩm cần các lựa chọn đó thì
-phải bổ sung hợp đồng backend và duyệt lại phạm vi trước khi triển khai. Chưa có Accepted ADR riêng
-cho ranking; áp dụng [kiến trúc mobile](../../architecture/README.md) và [quy trình](../../../agent/working-agreement.md).
+Đã duyệt ngày 2026-12-01 theo phạm vi đề xuất: màn hiện tại được điều chỉnh để chỉ còn chọn
+tuần/tháng và xóa các bộ lọc `My class`/`Faculty`/`All time`, cùng nội dung tăng hạng giả. Nếu sản
+phẩm cần các lựa chọn đó thì phải bổ sung hợp đồng backend và duyệt lại phạm vi trước khi triển khai.
+Chưa có Accepted ADR riêng cho ranking; áp dụng [kiến trúc mobile](../../architecture/README.md) và
+[quy trình](../../../agent/working-agreement.md).

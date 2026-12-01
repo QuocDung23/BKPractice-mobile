@@ -1,20 +1,22 @@
 # Công việc — Bảng xếp hạng XP trên mobile
 
-Trạng thái: Draft — chưa được duyệt để triển khai.  
-Ngày: 2026-11-26
+Trạng thái: Approved — chưa triển khai source.  
+Ngày: 2026-11-30
 
-Đặc tả liên quan: [spec.md](./spec.md) — Draft.  
-Kế hoạch liên quan: [plan.md](./plan.md) — Draft.
+Đặc tả liên quan: [spec.md](./spec.md) — Approved ngày 2026-12-01.  
+Kế hoạch liên quan: [plan.md](./plan.md) — Approved ngày 2026-12-01.
 
-Chỉ bắt đầu task sửa `src/` sau khi spec được Approved và plan được chấp nhận. Chỉ đánh dấu `[x]`
-khi cả hành vi và kiểm tra tương ứng đã xong.
+Spec và plan đã được duyệt; có thể bắt đầu task sửa `src/` theo working agreement. Chỉ đánh dấu
+`[x]` khi cả hành vi và kiểm tra tương ứng đã xong.
 
 ## Chuẩn bị
 
-- [ ] **MOB-RANK-T001 — Duyệt phạm vi và giải quyết câu hỏi mở.** Xác nhận bảng toàn trường tuần/tháng
+- [x] **MOB-RANK-T001 — Duyệt phạm vi và giải quyết câu hỏi mở.** Xác nhận bảng toàn trường tuần/tháng
   là phạm vi đầu; quyết định có bỏ filter `My class`, `Faculty`, `All time` và dòng tăng hạng từ mock.
   Nếu cần các phạm vi đó, cập nhật/duyệt hợp đồng backend trước khi code.  
-  **Phụ thuộc:** không có. **Truy vết:** câu hỏi mở của spec.
+  **Phụ thuộc:** không có. **Truy vết:** câu hỏi mở của spec.  
+  **Đã xong 2026-12-01:** người dùng duyệt phạm vi đề xuất; bỏ filter giả và nội dung tăng hạng;
+  spec/plan/tasks chuyển Approved. Chưa sửa `src/`.
 - [ ] **MOB-RANK-T002 — Khóa hợp đồng và khảo sát điểm nối mobile.** Đối chiếu backend spec,
   controller, logic, gateway; đọc `src/lib/http`, `src/lib/learning`, `useLearningRequest`, màn Ranking
   và component trạng thái/pagination đang có.  
@@ -39,7 +41,7 @@ khi cả hành vi và kiểm tra tương ứng đã xong.
   kỳ, trang; cung cấp retry và không để response cũ xuất hiện sau khi user/kỳ/trang đổi.  
   **Phụ thuộc:** T005. **Truy vết:** FR-001, FR-002, FR-006, FR-008.
 - [ ] **MOB-RANK-T007 — Nối dữ liệu thật vào màn Ranking.** Loại bỏ `LEADERS`, `ROWS` và filter giả;
-  render trường response, fallback initials, Top 3, trang danh sách và vị trí người xem đúng một lần.
+  render XP và hai bộ đếm `solved` / `quizzesPassed`, fallback initials, Top 3, trang danh sách và vị trí người xem đúng một lần.
   Không hiện `userId` hay dữ liệu demo.  
   **Phụ thuộc:** T006. **Truy vết:** FR-004, FR-005, FR-008, FR-009.
 - [ ] **MOB-RANK-T008 — Thêm chọn kỳ và điều hướng trang.** Mặc định tuần; đổi tuần/tháng về trang
@@ -55,7 +57,7 @@ khi cả hành vi và kiểm tra tương ứng đã xong.
 - [ ] **MOB-RANK-T010 — Kiểm tra hợp đồng và trạng thái.** Bao phủ query, decode, kỳ tuần/tháng, Top 3,
   page đầu/cuối, `me` null/ngoài trang, lỗi/empty và đổi user; không tạo test runner/dependency mới
   nếu repo chưa có.  
-  **Phụ thuộc:** T004–T009. **Truy vết:** AC-001–010.
+  **Phụ thuộc:** T004–T009. **Truy vết:** AC-001–011.
 - [ ] **MOB-RANK-T011 — Chạy kiểm tra repo và xem trên thiết bị.** Chạy `npx tsc --noEmit`,
   `npm run lint`; kiểm tra màn hình trên iOS/Android với backend khả dụng và ghi rõ phần chưa thể
   chạy.  
