@@ -1,13 +1,24 @@
 import { SymbolView } from "expo-symbols";
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
+import Animated, {
+  FadeInLeft,
+  FadeInRight,
+  FadeOutLeft,
+  FadeOutRight,
+} from "react-native-reanimated";
 
 import type { CourseChapter } from "@/domain/courses";
 import type { ProblemFilter } from "@/domain/problems";
 import { Brands } from "@/lib/themes";
-import { ACTIVITY_TABS } from "./constant";
+import { ACTIVITY_TABS, DIFFICULTY_FILTERS } from "./constant";
 
 export type ChapterActivityTab = "problems" | "quizzes";
+
+const FILTERS_ENTERING = FadeInRight.duration(180);
+const FILTERS_EXITING = FadeOutLeft.duration(160);
+const ACTIVITY_TABS_ENTERING = FadeInLeft.duration(180);
+const ACTIVITY_TABS_EXITING = FadeOutRight.duration(160);
 
 type ChapterDetailHeaderProps = {
   chapter: CourseChapter;
@@ -16,6 +27,7 @@ type ChapterDetailHeaderProps = {
   difficultyFilter: ProblemFilter;
   isDifficultyFilterOpen: boolean;
   onTabChange: (tab: ChapterActivityTab) => void;
+  onDifficultyFilterChange: (filter: ProblemFilter) => void;
   onToggleDifficultyFilter: () => void;
   onBack: () => void;
 };
@@ -27,6 +39,7 @@ export function ChapterDetailHeader({
   difficultyFilter,
   isDifficultyFilterOpen,
   onTabChange,
+  onDifficultyFilterChange,
   onToggleDifficultyFilter,
   onBack,
 }: ChapterDetailHeaderProps): ReactElement {
@@ -104,63 +117,102 @@ export function ChapterDetailHeader({
       </View>
 
       <View className="flex-row items-center justify-between gap-2">
-        <View className="flex-row items-center gap-2">
-          {ACTIVITY_TABS.map((tab) => {
-            const selected = activeTab === tab.id;
-            return (
-              <Pressable
-                key={tab.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => onTabChange(tab.id)}
-                className={`min-h-10 items-center justify-center rounded-2xl border px-[14px] ${
-                  selected
-                    ? "border-primary bg-primary"
-                    : "border-border bg-resultRowBackground"
-                }`}
-              >
-                <Text
-                  className={`font-brand-medium text-[11px] ${
-                    selected ? "text-surface" : "text-textSecondary"
-                  }`}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        {activeTab === "problems" ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Filter problems by difficulty"
-            accessibilityHint={`Current difficulty: ${difficultyFilter}`}
-            accessibilityState={{
-              selected: isDifficultyFilterOpen || difficultyFilter !== "All",
-              expanded: isDifficultyFilterOpen,
-            }}
-            onPress={onToggleDifficultyFilter}
-            className={`h-10 w-10 items-center justify-center rounded-2xl border ${
-              isDifficultyFilterOpen || difficultyFilter !== "All"
-                ? "border-primary bg-primary"
-                : "border-border bg-resultRowBackground"
-            }`}
+        {isDifficultyFilterOpen ? (
+          <Animated.View
+            key="difficulty-filters"
+            entering={FILTERS_ENTERING}
+            exiting={FILTERS_EXITING}
           >
-            <SymbolView
-              name={{
-                ios: "slider.horizontal.3",
-                android: "tune",
-                web: "tune",
-              }}
-              size={18}
-              tintColor={
-                isDifficultyFilterOpen || difficultyFilter !== "All"
-                  ? Brands.colors.surface
-                  : Brands.colors.primary
-              }
-            />
-          </Pressable>
-        ) : null}
+            <View className="flex-row items-center gap-1.5">
+              {DIFFICULTY_FILTERS.map((filter) => {
+                const selected = difficultyFilter === filter;
+                return (
+                  <Pressable
+                    key={filter}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => onDifficultyFilterChange(filter)}
+                    className={`min-h-9 items-center justify-center rounded-xl border px-2.5 ${
+                      selected
+                        ? "border-primary bg-primary"
+                        : "border-border bg-surface"
+                    }`}
+                  >
+                    <Text
+                      className={`font-brand-medium text-[9px] ${
+                        selected ? "text-surface" : "text-textSecondary"
+                      }`}
+                    >
+                      {filter}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Animated.View>
+        ) : (
+          <Animated.View
+            key="activity-tabs"
+            entering={ACTIVITY_TABS_ENTERING}
+            exiting={ACTIVITY_TABS_EXITING}
+          >
+            <View className="flex-row items-center gap-2">
+              {ACTIVITY_TABS.map((tab) => {
+                const selected = activeTab === tab.id;
+                return (
+                  <Pressable
+                    key={tab.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => onTabChange(tab.id)}
+                    className={`min-h-10 items-center justify-center rounded-2xl border px-[14px] ${
+                      selected
+                        ? "border-primary bg-primary"
+                        : "border-border bg-resultRowBackground"
+                    }`}
+                  >
+                    <Text
+                      className={`font-brand-medium text-[11px] ${
+                        selected ? "text-surface" : "text-textSecondary"
+                      }`}
+                    >
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Animated.View>
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Filter ${activeTab} by difficulty`}
+          accessibilityHint={`Current difficulty: ${difficultyFilter}`}
+          accessibilityState={{
+            selected: isDifficultyFilterOpen || difficultyFilter !== "All",
+            expanded: isDifficultyFilterOpen,
+          }}
+          onPress={onToggleDifficultyFilter}
+          className={`h-10 w-10 items-center justify-center rounded-2xl border ${
+            isDifficultyFilterOpen || difficultyFilter !== "All"
+              ? "border-primary bg-primary"
+              : "border-border bg-resultRowBackground"
+          }`}
+        >
+          <SymbolView
+            name={{
+              ios: "slider.horizontal.3",
+              android: "tune",
+              web: "tune",
+            }}
+            size={18}
+            tintColor={
+              isDifficultyFilterOpen || difficultyFilter !== "All"
+                ? Brands.colors.surface
+                : Brands.colors.primary
+            }
+          />
+        </Pressable>
       </View>
     </View>
   );

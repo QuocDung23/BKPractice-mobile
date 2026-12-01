@@ -56,6 +56,7 @@ export function ChapterDetailView({
           difficultyFilter={difficultyFilter}
           isDifficultyFilterOpen={isDifficultyFilterOpen}
           onTabChange={setActiveTab}
+          onDifficultyFilterChange={setDifficultyFilter}
           onToggleDifficultyFilter={() =>
             setIsDifficultyFilterOpen((open) => !open)
           }
@@ -71,8 +72,6 @@ export function ChapterDetailView({
             chapter={chapter}
             activeTab={activeTab}
             difficultyFilter={difficultyFilter}
-            isDifficultyFilterOpen={isDifficultyFilterOpen}
-            onDifficultyFilterChange={setDifficultyFilter}
             quizProgress={quizProgress}
           />
         </ScrollView>

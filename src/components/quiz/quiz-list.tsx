@@ -5,17 +5,20 @@ import { Pressable, Text, View } from "react-native";
 
 import type { CourseChapterQuiz } from "@/domain/courses";
 import type { LearningRequest } from "@/domain/learning";
+import type { ProblemFilter } from "@/domain/problems";
 import type { QuizProgressCollection } from "@/domain/quiz";
 import { Brands } from "@/lib/themes";
 
 type QuizListProps = {
   quizzes: readonly CourseChapterQuiz[];
+  difficultyFilter: ProblemFilter;
   progress: LearningRequest<QuizProgressCollection>;
   retryProgress: () => void;
 };
 
 export function QuizList({
   quizzes,
+  difficultyFilter,
   progress,
   retryProgress,
 }: QuizListProps): ReactElement {
@@ -31,6 +34,15 @@ export function QuizList({
 
   const progressData =
     progress.status === "success" ? progress.data : undefined;
+  const filteredQuizzes =
+    difficultyFilter === "All" || progress.status !== "success"
+      ? quizzes
+      : quizzes.filter(
+          (quiz) =>
+            progressData?.difficultyByQuizId
+              .get(quiz.id)
+              ?.toLowerCase() === difficultyFilter.toLowerCase(),
+        );
   const hasUnavailableResults =
     Boolean(progressData?.unavailableQuizIds.size) ||
     progress.status === "error";
@@ -68,7 +80,7 @@ export function QuizList({
           </View>
         )
       ) : null}
-      {quizzes.map((quiz) => {
+      {filteredQuizzes.map((quiz) => {
         const quizProgress = progressData?.progressByQuizId.get(quiz.id);
         const difficulty = progressData?.difficultyByQuizId?.get(quiz.id);
         const difficultyLabel =
@@ -200,6 +212,13 @@ export function QuizList({
           </Pressable>
         );
       })}
+      {!filteredQuizzes.length ? (
+        <View className="items-center rounded-[22px] bg-resultRowBackground px-5 py-8">
+          <Text className="text-center text-textSecondary font-brand-regular text-[13px]">
+            No {difficultyFilter.toLowerCase()} quizzes in this chapter.
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
