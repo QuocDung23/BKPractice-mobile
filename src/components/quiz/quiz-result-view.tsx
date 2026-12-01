@@ -5,8 +5,8 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LearningStatus } from "@/components/ui";
-import { useLeaderboard } from "@/hooks/ranking";
 import { useQuizResult } from "@/hooks/quiz";
+import { useLeaderboard } from "@/hooks/ranking";
 import { Brands } from "@/lib/themes";
 import { useAuthSession } from "@/stores/auth-session";
 
@@ -31,12 +31,12 @@ export function QuizResultView(): ReactElement {
           Number.isSafeInteger(numericRankBefore)
         ? numericRankBefore
         : undefined;
-  const hasRankSnapshot = rankBeforeParam === "unranked" || rankBefore !== undefined;
+  const hasRankSnapshot =
+    rankBeforeParam === "unranked" || rankBefore !== undefined;
   const { status: sessionStatus } = useAuthSession();
   const request = useQuizResult(attemptId);
-  const result = request.state.status === "success"
-    ? request.state.data.summary
-    : null;
+  const result =
+    request.state.status === "success" ? request.state.data.summary : null;
   const shouldCheckRank = hasRankSnapshot && (result?.xpAwarded ?? 0) > 0;
   const rankRequest = useLeaderboard("week", 1, shouldCheckRank);
   const [rankUpDismissed, setRankUpDismissed] = useState(false);
@@ -69,7 +69,8 @@ export function QuizResultView(): ReactElement {
     shouldCheckRank &&
     rankAfter !== undefined &&
     rankAfter !== null &&
-    (rankBefore === null || (rankBefore !== undefined && rankAfter < rankBefore));
+    (rankBefore === null ||
+      (rankBefore !== undefined && rankAfter < rankBefore));
 
   const review = attempt.questions.map((question, index) => ({
     number: index + 1,
@@ -96,7 +97,9 @@ export function QuizResultView(): ReactElement {
           className="flex-1 bg-background"
           contentContainerClassName="pb-5"
         >
-          <View className="bg-splash rounded-bl-[46px] rounded-br-[46px] px-5 pb-[25px]">
+          <View
+            className={`${result.passed ? "bg-splash" : "bg-hardBackground"} rounded-bl-[46px] rounded-br-[46px] px-5 pb-[25px]`}
+          >
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close result"
@@ -125,15 +128,46 @@ export function QuizResultView(): ReactElement {
                 </View>
               </View>
               <View className="flex-1 items-start gap-[7px]">
-                {attempt.difficulty && (
-                  <Text className="text-darkGreen font-brand-medium text-xs">
-                    {attempt.difficulty === "EASY" ? "Dễ" : attempt.difficulty === "MEDIUM" ? "Trung bình" : "Khó"}
+                <View
+                  accessible
+                  accessibilityLabel={
+                    result.passed ? "Quiz passed" : "Quiz not passed"
+                  }
+                  className="self-start flex-row items-center gap-1.5"
+                >
+                  <SymbolView
+                    name={
+                      result.passed
+                        ? {
+                            ios: "checkmark.circle.fill",
+                            android: "check_circle",
+                            web: "check_circle",
+                          }
+                        : {
+                            ios: "xmark.circle.fill",
+                            android: "cancel",
+                            web: "cancel",
+                          }
+                    }
+                    size={19}
+                    tintColor={
+                      result.passed
+                        ? Brands.colors.successLabel
+                        : Brands.colors.hardLabel
+                    }
+                  />
+                  <Text
+                    className={`font-brand-medium text-[17px] ${result.passed ? "text-successLabel" : "text-hardLabel"}`}
+                  >
+                    {result.passed ? "PASSED" : "NOT PASSED"}
                   </Text>
-                )}
+                </View>
                 <Text className="text-darkGreen font-brand-regular text-[21px] tracking-[-0.4px]">
                   {result.passed ? "Great work!" : "Keep practicing"}
                 </Text>
-                <Text className="text-splashText font-brand-light text-[12px] leading-[17px]">
+                <Text
+                  className={`font-brand-light text-[12px] leading-[17px] ${result.passed ? "text-splashText" : "text-hardLabel"}`}
+                >
                   {result.passed
                     ? "You passed this quiz. Keep building on what you learned."
                     : "Review the answers below and try again when you are ready."}
@@ -148,7 +182,8 @@ export function QuizResultView(): ReactElement {
                 XP earned this attempt
               </Text>
               <Text className="text-text font-brand-mono text-base">
-                {result.xpAwarded > 0 ? "+" : ""}{result.xpAwarded} XP
+                {result.xpAwarded > 0 ? "+" : ""}
+                {result.xpAwarded} XP
               </Text>
             </View>
             <View className="flex-row gap-2">
@@ -216,31 +251,46 @@ export function QuizResultView(): ReactElement {
         </ScrollView>
 
         <View className="bg-surface border-t-[1px] border-t-progressTrack px-5 pt-3 pb-2 flex-row gap-3">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Done"
-            onPress={closeResult}
-            className="flex-1 min-h-[52px] rounded-[19px] border-[1px] border-border bg-surface items-center justify-center"
-          >
-            <Text className="text-text font-brand-medium text-[15px]">
-              Done
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Retry quiz"
-            onPress={() =>
-              router.replace({
-                pathname: "/quiz-question",
-                params: { quizId: attempt.quizId },
-              })
-            }
-            className="flex-1 min-h-[52px] rounded-[19px] bg-primary items-center justify-center"
-          >
-            <Text className="text-surface font-brand-medium text-[15px]">
-              Retry quiz
-            </Text>
-          </Pressable>
+          {result.passed ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Done"
+              onPress={closeResult}
+              className="w-full min-h-[52px] rounded-[19px] bg-primary items-center justify-center"
+            >
+              <Text className="text-surface font-brand-medium text-[15px]">
+                Done
+              </Text>
+            </Pressable>
+          ) : (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back"
+                onPress={closeResult}
+                className="flex-1 min-h-[52px] rounded-[19px] border-[1px] border-border bg-surface items-center justify-center"
+              >
+                <Text className="text-text font-brand-medium text-[15px]">
+                  Back
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Retry quiz"
+                onPress={() =>
+                  router.replace({
+                    pathname: "/quiz-question",
+                    params: { quizId: attempt.quizId },
+                  })
+                }
+                className="flex-1 min-h-[52px] rounded-[19px] bg-primary items-center justify-center"
+              >
+                <Text className="text-surface font-brand-medium text-[15px]">
+                  Retry quiz
+                </Text>
+              </Pressable>
+            </>
+          )}
         </View>
       </View>
     </SafeAreaView>
