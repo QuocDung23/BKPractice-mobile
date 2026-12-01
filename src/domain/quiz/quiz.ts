@@ -1,4 +1,5 @@
 export type QuizTab = 'Assigned' | 'Practice' | 'Completed';
+export type QuizDifficulty = "EASY" | "MEDIUM" | "HARD";
 
 export type QuizSummary = {
   title: string;
@@ -49,6 +50,7 @@ export type PublishedQuiz = {
   title: string;
   description: string | null;
   questionCount: number;
+  difficulty: QuizDifficulty | null;
 };
 
 export type QuizOption = { id: string; content: string };
@@ -69,6 +71,7 @@ export type QuizAttemptQuestion = {
 };
 
 export type QuizAttemptSummary = {
+  xpAwarded: 0 | 10 | 20 | 30;
   correctCount: number;
   wrongCount: number;
   totalQuestions: number;
@@ -79,6 +82,7 @@ export type QuizAttemptSummary = {
 };
 
 export type QuizAttempt = {
+  difficulty: "EASY" | "MEDIUM" | "HARD" | null;
   id: string;
   quizId: string;
   status: "IN_PROGRESS" | "FINISHED";
@@ -110,6 +114,7 @@ export type QuizProgress = {
 
 export type QuizProgressCollection = {
   progressByQuizId: ReadonlyMap<string, QuizProgress>;
+  difficultyByQuizId: ReadonlyMap<string, QuizDifficulty>;
   unavailableQuizIds: ReadonlySet<string>;
   retryableQuizIds: ReadonlySet<string>;
 };
@@ -124,6 +129,7 @@ export type InProgressQuiz = {
 
 export type QuizRepository = {
   listInProgress(token: string): Promise<readonly InProgressQuiz[]>;
+  getDifficulty(token: string, quizId: string): Promise<QuizDifficulty | null>;
   resume(token: string, quizId: string, attemptId: string): Promise<QuizAttemptData>;
   getProgress(token: string, quizId: string): Promise<QuizProgress>;
   start(token: string, quizId: string): Promise<QuizAttemptData>;

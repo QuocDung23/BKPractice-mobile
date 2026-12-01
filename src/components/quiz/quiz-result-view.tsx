@@ -86,6 +86,11 @@ export function QuizResultView(): ReactElement {
                 </View>
               </View>
               <View className="flex-1 items-start gap-[7px]">
+                {attempt.difficulty && (
+                  <Text className="text-darkGreen font-brand-medium text-xs">
+                    {attempt.difficulty === "EASY" ? "Dễ" : attempt.difficulty === "MEDIUM" ? "Trung bình" : "Khó"}
+                  </Text>
+                )}
                 <Text className="text-darkGreen font-brand-regular text-[21px] tracking-[-0.4px]">
                   {result.passed ? "Great work!" : "Keep practicing"}
                 </Text>
@@ -99,6 +104,14 @@ export function QuizResultView(): ReactElement {
           </View>
 
           <View className="px-5 pt-[18px] gap-[14px]">
+            <View className="flex-row flex-wrap items-center justify-between gap-2 rounded-[16px] border border-border bg-surface px-4 py-3">
+              <Text className="text-text font-brand-medium text-sm">
+                XP earned this attempt
+              </Text>
+              <Text className="text-text font-brand-mono text-base">
+                {result.xpAwarded > 0 ? "+" : ""}{result.xpAwarded} XP
+              </Text>
+            </View>
             <View className="flex-row gap-2">
               <View
                 className="flex-1 min-w-0 bg-surface border-[1px] border-border rounded-[16px] p-[10px] gap-[5px]"

@@ -260,6 +260,11 @@ export function QuizQuestionView(): ReactElement {
           >
             {quiz.title}
           </Text>
+          {attempt.difficulty && (
+            <Text className="rounded-full bg-surface px-3 py-1 text-xs font-brand-medium text-text">
+              {attempt.difficulty === "EASY" ? "Dễ" : attempt.difficulty === "MEDIUM" ? "Trung bình" : "Khó"}
+            </Text>
+          )}
         </View>
         <View
           className="flex-row gap-1 mt-[7px]"

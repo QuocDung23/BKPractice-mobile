@@ -8,6 +8,7 @@ import type {
   QuizAttempt,
   QuizAttemptData,
   QuizData,
+  QuizDifficulty,
   QuizProgress,
   QuizProgressCollection,
 } from "@/domain/quiz";
@@ -20,14 +21,20 @@ async function loadQuizProgress(
   token: string,
   quizIds: readonly string[],
 ): Promise<QuizProgressCollection> {
-  const results = await Promise.allSettled(
-    quizIds.map((quizId) => quizRepository.getProgress(token, quizId)),
-  );
+  const [progressResults, difficultyResults] = await Promise.all([
+    Promise.allSettled(
+      quizIds.map((quizId) => quizRepository.getProgress(token, quizId)),
+    ),
+    Promise.allSettled(
+      quizIds.map((quizId) => quizRepository.getDifficulty(token, quizId)),
+    ),
+  ]);
   const progressByQuizId = new Map<string, QuizProgress>();
+  const difficultyByQuizId = new Map<string, QuizDifficulty>();
   const unavailableQuizIds = new Set<string>();
   const retryableQuizIds = new Set<string>();
 
-  results.forEach((result, index) => {
+  progressResults.forEach((result, index) => {
     if (result.status === "fulfilled") {
       progressByQuizId.set(result.value.quizId, result.value);
     } else {
@@ -47,7 +54,24 @@ async function loadQuizProgress(
     }
   });
 
-  return { progressByQuizId, unavailableQuizIds, retryableQuizIds };
+  difficultyResults.forEach((result, index) => {
+    const quizId = quizIds[index];
+    if (result.status === "fulfilled" && result.value && quizId) {
+      difficultyByQuizId.set(quizId, result.value);
+    } else if (__DEV__ && result.status === "rejected") {
+      const error: unknown = result.reason;
+      console.warn(
+        `[Quiz difficulty] Quiz detail: ${error instanceof AuthFailure ? error.status ?? error.code : "unexpected error"}`,
+      );
+    }
+  });
+
+  return {
+    progressByQuizId,
+    difficultyByQuizId,
+    unavailableQuizIds,
+    retryableQuizIds,
+  };
 }
 
 export function useQuizData(): QuizData | null {

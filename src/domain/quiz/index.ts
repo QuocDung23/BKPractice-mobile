@@ -7,6 +7,7 @@ export type {
   QuizAttemptQuestion,
   QuizAttemptSummary,
   QuizData,
+  QuizDifficulty,
   QuizOption,
   QuizProgress,
   QuizProgressAttempt,

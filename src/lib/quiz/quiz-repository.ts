@@ -7,6 +7,7 @@ import type {
   QuizAttemptData,
   QuizAttemptQuestion,
   QuizAttemptSummary,
+  QuizDifficulty,
   QuizOption,
   QuizProgress,
   QuizProgressAttempt,
@@ -35,6 +36,12 @@ function readDate(value: unknown): string {
   const date = readText(value);
   if (!Number.isFinite(Date.parse(date))) throw new Error("Expected a quiz date");
   return date;
+}
+
+function readDifficulty(value: unknown): QuizDifficulty | null {
+  return value === "EASY" || value === "MEDIUM" || value === "HARD"
+    ? value
+    : null;
 }
 
 function readOption(value: unknown): QuizOption {
@@ -85,6 +92,10 @@ function readSummary(value: unknown): QuizAttemptSummary {
   const wrongCount = readCount(summary.wrongCount);
   const totalQuestions = readCount(summary.totalQuestions);
   const percentage = summary.percentage;
+  const xpAwarded = summary.xpAwarded;
+  if (xpAwarded !== 0 && xpAwarded !== 10 && xpAwarded !== 20 && xpAwarded !== 30) {
+    throw new Error("Invalid quiz XP award");
+  }
   if (
     !totalQuestions ||
     correctCount + wrongCount !== totalQuestions ||
@@ -100,6 +111,7 @@ function readSummary(value: unknown): QuizAttemptSummary {
     wrongCount,
     totalQuestions,
     percentage,
+    xpAwarded,
     passed: readBoolean(summary.passed),
     startedAt: readDate(summary.startedAt),
     finishedAt: readDate(summary.finishedAt),
@@ -135,6 +147,7 @@ function readAttempt(value: unknown): QuizAttempt {
   return {
     id: readUuid(attempt.id),
     quizId: readUuid(attempt.quizId),
+    difficulty: readDifficulty(attempt.difficulty),
     status,
     totalQuestions,
     answeredCount,
@@ -216,12 +229,18 @@ function fetchQuiz(token: string, quizId: string): Promise<PublishedQuiz> {
         title: readText(item.title),
         description: readOptionalText(item.description),
         questionCount,
+        difficulty: readDifficulty(item.difficulty),
       };
     },
   );
 }
 
 export const quizRepository: QuizRepository = {
+  async getDifficulty(token, quizId): Promise<QuizDifficulty | null> {
+    const quiz = await fetchQuiz(token, quizId);
+    return quiz.difficulty;
+  },
+
   async listInProgress(token): Promise<readonly InProgressQuiz[]> {
     const limit = 100;
     const activeAttempts = new Map<string, QuizProgressAttempt & { quizId: string }>();
