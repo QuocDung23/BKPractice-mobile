@@ -4,6 +4,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ChapterDetailView, CourseChaptersView } from "@/components/chapters";
 import { LearningStatus } from "@/components/ui";
+import type { CourseProgress } from "@/domain/courses";
+import type { LearningRequest } from "@/domain/learning";
 import { useCourseActivity, usePublishedCourse } from "@/hooks/courses";
 
 import { CourseDetailHeader } from "./course-detail-header";
@@ -34,12 +36,27 @@ export function CourseDetailView({ id }: CourseDetailViewProps): ReactElement {
   const selectedChapter = course?.chapters.find(
     (chapter) => chapter.id === selectedChapterId,
   );
+  const loadedActivityProgress =
+    course && progressRequest.state.status === "success"
+      ? progressRequest.state.data.progressByCourseId.get(course.id)
+      : undefined;
+  const activityProgress: LearningRequest<CourseProgress> = loadedActivityProgress
+    ? { status: "success", data: loadedActivityProgress }
+    : progressRequest.state.status === "success"
+      ? {
+          status: "error",
+          message: "Course progress is unavailable.",
+          retryable: true,
+        }
+      : progressRequest.state;
 
   if (course && selectedChapter) {
     return (
       <ChapterDetailView
         chapter={selectedChapter}
         courseTitle={course.title}
+        activityProgress={activityProgress}
+        retryActivityProgress={progressRequest.retry}
         onBack={() => setSelectedChapterId(null)}
       />
     );

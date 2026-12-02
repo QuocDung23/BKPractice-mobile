@@ -6,11 +6,12 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import type { CourseChapter } from "@/domain/courses";
-import type { ProblemFilter } from "@/domain/problems";
+import type { CourseChapter, CourseProgress } from "@/domain/courses";
+import type { LearningRequest } from "@/domain/learning";
 import { useQuizProgress } from "@/hooks/quiz";
 
 import { ChapterActivityList } from "./chapter-activity-list";
+import type { ChapterActivityFilter } from "./constant";
 import {
   ChapterDetailHeader,
   type ChapterActivityTab,
@@ -19,17 +20,20 @@ import {
 type ChapterDetailViewProps = {
   chapter: CourseChapter;
   courseTitle: string;
+  activityProgress: LearningRequest<CourseProgress>;
+  retryActivityProgress: () => void;
   onBack: () => void;
 };
 
 export function ChapterDetailView({
   chapter,
   courseTitle,
+  activityProgress,
+  retryActivityProgress,
   onBack,
 }: ChapterDetailViewProps): ReactElement {
   const [activeTab, setActiveTab] = useState<ChapterActivityTab>("problems");
-  const [difficultyFilter, setDifficultyFilter] =
-    useState<ProblemFilter>("All");
+  const [filter, setFilter] = useState<ChapterActivityFilter>("All");
   const [isDifficultyFilterOpen, setIsDifficultyFilterOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const quizProgress = useQuizProgress(
@@ -40,7 +44,8 @@ export function ChapterDetailView({
   useFocusEffect(
     useCallback(() => {
       retryQuizProgress();
-    }, [retryQuizProgress]),
+      retryActivityProgress();
+    }, [retryActivityProgress, retryQuizProgress]),
   );
 
   return (
@@ -53,10 +58,10 @@ export function ChapterDetailView({
           chapter={chapter}
           courseTitle={courseTitle}
           activeTab={activeTab}
-          difficultyFilter={difficultyFilter}
+          filter={filter}
           isDifficultyFilterOpen={isDifficultyFilterOpen}
           onTabChange={setActiveTab}
-          onDifficultyFilterChange={setDifficultyFilter}
+          onFilterChange={setFilter}
           onToggleDifficultyFilter={() =>
             setIsDifficultyFilterOpen((open) => !open)
           }
@@ -71,7 +76,9 @@ export function ChapterDetailView({
           <ChapterActivityList
             chapter={chapter}
             activeTab={activeTab}
-            difficultyFilter={difficultyFilter}
+            filter={filter}
+            activityProgress={activityProgress}
+            retryActivityProgress={retryActivityProgress}
             quizProgress={quizProgress}
           />
         </ScrollView>

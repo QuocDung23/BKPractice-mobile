@@ -9,9 +9,12 @@ import Animated, {
 } from "react-native-reanimated";
 
 import type { CourseChapter } from "@/domain/courses";
-import type { ProblemFilter } from "@/domain/problems";
 import { Brands } from "@/lib/themes";
-import { ACTIVITY_TABS, DIFFICULTY_FILTERS } from "./constant";
+import {
+  ACTIVITY_FILTERS,
+  ACTIVITY_TABS,
+  type ChapterActivityFilter,
+} from "./constant";
 
 export type ChapterActivityTab = "problems" | "quizzes";
 
@@ -24,10 +27,10 @@ type ChapterDetailHeaderProps = {
   chapter: CourseChapter;
   courseTitle: string;
   activeTab: ChapterActivityTab;
-  difficultyFilter: ProblemFilter;
+  filter: ChapterActivityFilter;
   isDifficultyFilterOpen: boolean;
   onTabChange: (tab: ChapterActivityTab) => void;
-  onDifficultyFilterChange: (filter: ProblemFilter) => void;
+  onFilterChange: (filter: ChapterActivityFilter) => void;
   onToggleDifficultyFilter: () => void;
   onBack: () => void;
 };
@@ -36,10 +39,10 @@ export function ChapterDetailHeader({
   chapter,
   courseTitle,
   activeTab,
-  difficultyFilter,
+  filter,
   isDifficultyFilterOpen,
   onTabChange,
-  onDifficultyFilterChange,
+  onFilterChange,
   onToggleDifficultyFilter,
   onBack,
 }: ChapterDetailHeaderProps): ReactElement {
@@ -122,16 +125,17 @@ export function ChapterDetailHeader({
             key="difficulty-filters"
             entering={FILTERS_ENTERING}
             exiting={FILTERS_EXITING}
+            className="min-w-0 flex-1"
           >
-            <View className="flex-row items-center gap-1.5">
-              {DIFFICULTY_FILTERS.map((filter) => {
-                const selected = difficultyFilter === filter;
+            <View className="flex-row flex-wrap items-center gap-1.5">
+              {ACTIVITY_FILTERS.map((option) => {
+                const selected = filter === option;
                 return (
                   <Pressable
-                    key={filter}
+                    key={option}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
-                    onPress={() => onDifficultyFilterChange(filter)}
+                    onPress={() => onFilterChange(option)}
                     className={`min-h-9 items-center justify-center rounded-xl border px-2.5 ${
                       selected
                         ? "border-primary bg-primary"
@@ -143,7 +147,7 @@ export function ChapterDetailHeader({
                         selected ? "text-surface" : "text-textSecondary"
                       }`}
                     >
-                      {filter}
+                      {option}
                     </Text>
                   </Pressable>
                 );
@@ -155,6 +159,7 @@ export function ChapterDetailHeader({
             key="activity-tabs"
             entering={ACTIVITY_TABS_ENTERING}
             exiting={ACTIVITY_TABS_EXITING}
+            className="min-w-0 flex-1"
           >
             <View className="flex-row items-center gap-2">
               {ACTIVITY_TABS.map((tab) => {
@@ -186,15 +191,15 @@ export function ChapterDetailHeader({
         )}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Filter ${activeTab} by difficulty`}
-          accessibilityHint={`Current difficulty: ${difficultyFilter}`}
+          accessibilityLabel={`Filter ${activeTab}`}
+          accessibilityHint={`Current filter: ${filter}`}
           accessibilityState={{
-            selected: isDifficultyFilterOpen || difficultyFilter !== "All",
+            selected: isDifficultyFilterOpen || filter !== "All",
             expanded: isDifficultyFilterOpen,
           }}
           onPress={onToggleDifficultyFilter}
           className={`h-10 w-10 items-center justify-center rounded-2xl border ${
-            isDifficultyFilterOpen || difficultyFilter !== "All"
+            isDifficultyFilterOpen || filter !== "All"
               ? "border-primary bg-primary"
               : "border-border bg-resultRowBackground"
           }`}
@@ -207,7 +212,7 @@ export function ChapterDetailHeader({
             }}
             size={18}
             tintColor={
-              isDifficultyFilterOpen || difficultyFilter !== "All"
+              isDifficultyFilterOpen || filter !== "All"
                 ? Brands.colors.surface
                 : Brands.colors.primary
             }

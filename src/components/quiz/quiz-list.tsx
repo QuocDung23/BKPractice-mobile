@@ -9,16 +9,18 @@ import type { ProblemFilter } from "@/domain/problems";
 import type { QuizProgressCollection } from "@/domain/quiz";
 import { Brands } from "@/lib/themes";
 
+type ActivityFilter = ProblemFilter | "Done";
+
 type QuizListProps = {
   quizzes: readonly CourseChapterQuiz[];
-  difficultyFilter: ProblemFilter;
+  filter: ActivityFilter;
   progress: LearningRequest<QuizProgressCollection>;
   retryProgress: () => void;
 };
 
 export function QuizList({
   quizzes,
-  difficultyFilter,
+  filter,
   progress,
   retryProgress,
 }: QuizListProps): ReactElement {
@@ -34,15 +36,19 @@ export function QuizList({
 
   const progressData =
     progress.status === "success" ? progress.data : undefined;
-  const filteredQuizzes =
-    difficultyFilter === "All" || progress.status !== "success"
-      ? quizzes
-      : quizzes.filter(
-          (quiz) =>
-            progressData?.difficultyByQuizId
-              .get(quiz.id)
-              ?.toLowerCase() === difficultyFilter.toLowerCase(),
-        );
+  const filteredQuizzes = quizzes.filter((quiz) => {
+    const matchesDifficulty =
+      filter === "All" ||
+      filter === "Done" ||
+      progress.status !== "success" ||
+      progressData?.difficultyByQuizId
+        .get(quiz.id)
+        ?.toLowerCase() === filter.toLowerCase();
+    const matchesDone =
+      filter !== "Done" ||
+      progressData?.progressByQuizId.get(quiz.id)?.completed === true;
+    return matchesDifficulty && matchesDone;
+  });
   const hasUnavailableResults =
     Boolean(progressData?.unavailableQuizIds.size) ||
     progress.status === "error";
@@ -50,6 +56,15 @@ export function QuizList({
     progress.status === "error"
       ? progress.retryable
       : Boolean(progressData?.retryableQuizIds.size);
+  const emptyMessage = filter !== "Done"
+    ? filter === "All"
+      ? "No quizzes in this chapter."
+      : `No ${filter.toLowerCase()} quizzes in this chapter.`
+    : progress.status === "loading"
+      ? "Loading completed quizzes…"
+      : progress.status !== "success" || progressData?.unavailableQuizIds.size
+        ? "Completed quiz status is unavailable."
+        : "No completed quizzes in this chapter.";
 
   return (
     <View className="gap-3">
@@ -215,7 +230,7 @@ export function QuizList({
       {!filteredQuizzes.length ? (
         <View className="items-center rounded-[22px] bg-resultRowBackground px-5 py-8">
           <Text className="text-center text-textSecondary font-brand-regular text-[13px]">
-            No {difficultyFilter.toLowerCase()} quizzes in this chapter.
+            {emptyMessage}
           </Text>
         </View>
       ) : null}

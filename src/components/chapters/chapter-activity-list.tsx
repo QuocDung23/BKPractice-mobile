@@ -3,24 +3,31 @@ import { View } from "react-native";
 
 import { ProblemList } from "@/components/problems";
 import { QuizList } from "@/components/quiz";
-import type { CourseChapter } from "@/domain/courses";
-import type { LearningRequestResult } from "@/domain/learning";
-import type { ProblemFilter } from "@/domain/problems";
+import type { CourseChapter, CourseProgress } from "@/domain/courses";
+import type {
+  LearningRequest,
+  LearningRequestResult,
+} from "@/domain/learning";
 import type { QuizProgressCollection } from "@/domain/quiz";
 
+import type { ChapterActivityFilter } from "./constant";
 import type { ChapterActivityTab } from "./chapter-detail-header";
 
 type ChapterActivityListProps = {
   chapter: CourseChapter;
   activeTab: ChapterActivityTab;
-  difficultyFilter: ProblemFilter;
+  filter: ChapterActivityFilter;
+  activityProgress: LearningRequest<CourseProgress>;
+  retryActivityProgress: () => void;
   quizProgress: LearningRequestResult<QuizProgressCollection>;
 };
 
 export function ChapterActivityList({
   chapter,
   activeTab,
-  difficultyFilter,
+  filter,
+  activityProgress,
+  retryActivityProgress,
   quizProgress,
 }: ChapterActivityListProps): ReactElement {
   return (
@@ -28,12 +35,14 @@ export function ChapterActivityList({
       {activeTab === "problems" ? (
         <ProblemList
           problems={chapter.problems}
-          difficultyFilter={difficultyFilter}
+          filter={filter}
+          progress={activityProgress}
+          retryProgress={retryActivityProgress}
         />
       ) : (
         <QuizList
           quizzes={chapter.quizzes}
-          difficultyFilter={difficultyFilter}
+          filter={filter}
           progress={quizProgress.state}
           retryProgress={quizProgress.retry}
         />
