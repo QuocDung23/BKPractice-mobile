@@ -9,16 +9,14 @@ import {
 
 import { LearningStatus } from "@/components/ui";
 import { usePublishedProblem } from "@/hooks/problems";
+import { useProblemSubmissionStatus } from "@/hooks/submissions";
 import { Brands } from "@/lib/themes";
 import { useAuthSession } from "@/stores/auth-session";
+import { formatTimeLimit } from "./constants";
 
 type ProblemDetailViewProps = { idOrSlug: string };
 
-function formatTimeLimit(timeLimitMs: number): string {
-  return timeLimitMs % 1000 === 0
-    ? `${timeLimitMs / 1000}s`
-    : `${timeLimitMs}ms`;
-}
+
 
 export function ProblemDetailView({
   idOrSlug,
@@ -26,6 +24,9 @@ export function ProblemDetailView({
   const { status: sessionStatus } = useAuthSession();
   const insets = useSafeAreaInsets();
   const request = usePublishedProblem(idOrSlug);
+  const problemId =
+    request.state.status === "success" ? request.state.data.id : undefined;
+  const submissionStatus = useProblemSubmissionStatus(problemId);
   if (sessionStatus === "signedOut") return <Redirect href="/sign-in" />;
 
   const { state, retry } = request;
@@ -66,6 +67,31 @@ export function ProblemDetailView({
   }
 
   const problem = state.data;
+  const submissionProgress = submissionStatus.state;
+  const submissionId =
+    submissionProgress.status === "success"
+      ? submissionProgress.data.submissionId
+      : null;
+  const isSolved =
+    problem.solved ||
+    (submissionProgress.status === "success" &&
+      submissionProgress.data.state === "SOLVED");
+  const canRetrySubmissionStatus =
+    submissionProgress.status === "error" && submissionProgress.retryable;
+  const resultsActionEnabled =
+    submissionId !== null || canRetrySubmissionStatus;
+  const hasResult = submissionId !== null || isSolved;
+  const resultsLabel = "View result";
+  const resultsHint =
+    submissionId && submissionProgress.status === "success"
+      ? submissionProgress.data.state === "SOLVED"
+        ? "Problem solved. Open the accepted submission result."
+        : submissionProgress.data.state === "JUDGING"
+          ? "Open the submission that is being judged."
+          : "Open the latest submission result."
+      : submissionProgress.status === "error"
+        ? submissionProgress.message
+        : undefined;
   const difficultyColors =
     problem.difficulty === "Easy"
       ? { background: "bg-successBackground", text: "text-success" }
@@ -134,9 +160,9 @@ export function ProblemDetailView({
             </Text>
           </View>
           <View
-            className={`min-h-[25px] px-[10px] rounded-[13px] flex-row items-center gap-1 ${problem.solved ? "bg-successBackground" : "bg-resultRowBackground"}`}
+            className={`min-h-[25px] px-[10px] rounded-[13px] flex-row items-center gap-1 ${isSolved ? "bg-successBackground" : "bg-resultRowBackground"}`}
           >
-            {problem.solved ? (
+            {isSolved ? (
               <SymbolView
                 name={{
                   ios: "checkmark.circle",
@@ -148,9 +174,9 @@ export function ProblemDetailView({
               />
             ) : null}
             <Text
-              className={`${problem.solved ? "text-success" : "text-textSecondary"} font-brand-medium text-[11px]`}
+              className={`${isSolved ? "text-success" : "text-textSecondary"} font-brand-medium text-[11px]`}
             >
-              {problem.solved ? "Accepted" : "Not solved"}
+              {isSolved ? "Solved" : "Not solved"}
             </Text>
           </View>
         </View>
@@ -215,11 +241,21 @@ export function ProblemDetailView({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Results unavailable"
-          accessibilityHint="Submission results are not connected yet."
-          accessibilityState={{ disabled: true }}
-          disabled
-          className="w-40 h-14 border-[1px] border-fieldBorder rounded-[21px] flex-row items-center justify-center gap-2"
+          accessibilityLabel={resultsLabel}
+          accessibilityHint={resultsHint}
+          accessibilityState={{ disabled: !resultsActionEnabled }}
+          disabled={!resultsActionEnabled}
+          onPress={() => {
+            if (submissionId) {
+              router.push({
+                pathname: "/submission-result",
+                params: { submissionId, problemDifficulty: problem.difficulty },
+              });
+            } else if (canRetrySubmissionStatus) {
+              submissionStatus.retry();
+            }
+          }}
+          className={`min-h-14 min-w-48 flex-row items-center justify-center gap-2 rounded-[21px] border-[1px] px-4 ${hasResult ? "border-primary bg-primary" : "border-fieldBorder bg-surface"}`}
         >
           <SymbolView
             name={{
@@ -228,12 +264,22 @@ export function ProblemDetailView({
               web: "receipt_long",
             }}
             size={18}
-            tintColor={Brands.colors.primary}
+            tintColor={hasResult ? Brands.colors.surface : Brands.colors.text}
           />
-          <Text className="text-text font-brand-medium text-[14px]">
-            Results
+          <Text
+            className={`font-brand-medium text-[14px] ${hasResult ? "text-surface" : "text-text"}`}
+          >
+            {resultsLabel}
           </Text>
         </Pressable>
+        {resultsHint ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            className={`px-5 pt-2 text-center font-brand-regular text-[11px] ${isSolved ? "text-success" : "text-textSecondary"}`}
+          >
+            {resultsHint}
+          </Text>
+        ) : null}
       </View>
     </SafeAreaView>
   );

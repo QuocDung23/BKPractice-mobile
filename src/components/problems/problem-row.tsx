@@ -26,7 +26,7 @@ export function ProblemRow({ problem }: ProblemRowProps): ReactElement {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${problem.title}, ${problem.difficulty}, ${accepted ? "Accepted" : "Not solved"}`}
+      accessibilityLabel={`${problem.title}, ${problem.difficulty}, ${accepted ? "Solved" : "Not solved"}`}
       onPress={() =>
         router.push({
           pathname: "/problem-detail",
@@ -69,11 +69,15 @@ export function ProblemRow({ problem }: ProblemRowProps): ReactElement {
               {problem.difficulty}
             </Text>
           </View>
-          {!accepted ? (
-            <Text className="text-textMuted font-brand-mono text-[10px]">
-              Not solved
+          <View
+            className={`rounded-[8px] px-[7px] py-[3px] ${accepted ? "bg-successBackground" : "bg-resultRowBackground"}`}
+          >
+            <Text
+              className={`font-brand-medium text-[10px] ${accepted ? "text-success" : "text-textMuted"}`}
+            >
+              {accepted ? "Solved" : "Not solved"}
             </Text>
-          ) : null}
+          </View>
           {problem.topics.length ? (
             <Text
               className="text-textMuted font-brand-light text-[11px] shrink"
