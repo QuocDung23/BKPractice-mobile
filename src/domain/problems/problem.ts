@@ -22,6 +22,7 @@ export type PublishedProblemDetail = PublishedProblem & {
 };
 
 export type ProblemRepository = {
+  countSolvedProblems(token: string): Promise<number>;
   list(
     token: string,
     page: number,

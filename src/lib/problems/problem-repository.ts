@@ -79,6 +79,16 @@ function readSolvedStatus(value: unknown): { problemId: string; solved: boolean 
   return { problemId, solved };
 }
 
+function readSolvedProblem(value: unknown): { problemId: string; solvedAt: string } {
+  const problem = readObject(value);
+  const problemId = readUuid(problem.problemId);
+  const solvedAt = readText(problem.solvedAt);
+  if (!Number.isFinite(Date.parse(solvedAt))) {
+    throw new Error("Expected a valid solve date");
+  }
+  return { problemId, solvedAt };
+}
+
 async function getSolvedStatuses(
   token: string,
   problemIds: readonly string[],
@@ -103,6 +113,25 @@ async function getSolvedStatuses(
 }
 
 export const problemRepository: ProblemRepository = {
+  countSolvedProblems(token) {
+    return fetchLearning(
+      token,
+      { path: "/api/progress/me/problems?page=1&limit=1" },
+      (value) => {
+        const page = readPage(value, readSolvedProblem, "limit");
+        const expectedItems = page.total > 0 ? 1 : 0;
+        if (
+          page.page !== 1 ||
+          page.pageSize !== 1 ||
+          page.items.length !== expectedItems
+        ) {
+          throw new Error("Invalid solved Problems pagination");
+        }
+        return page.total;
+      },
+    );
+  },
+
   async list(token, page, filter) {
     const difficulty = filter === "All" ? "" : `&difficulty=${filter.toUpperCase()}`;
     const result = await fetchLearning(
