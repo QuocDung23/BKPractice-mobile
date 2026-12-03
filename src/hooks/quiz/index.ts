@@ -1,1 +1,1 @@
-export { useQuizData } from './use-quiz-data';
+export { useInProgressQuizzes, useQuizAttempt, useQuizData, useQuizProgress, useQuizResult } from './use-quiz-data';

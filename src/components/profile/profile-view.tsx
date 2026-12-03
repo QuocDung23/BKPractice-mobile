@@ -1,5 +1,5 @@
-import { router, useFocusEffect, type Href } from "expo-router";
 import { Image } from "expo-image";
+import { router, useFocusEffect, type Href } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useRef, type ReactElement } from "react";
 import {
@@ -9,98 +9,86 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-import { BottomNavigation } from "@/components/navigation";
+import {
+  PrimaryTabScreen,
+  useBottomNavigationPadding,
+} from "@/components/navigation";
 import { FeedbackBanner } from "@/components/ui";
 import { useProfile, useSignOut } from "@/hooks/auth";
+import { useSolvedProblemCount } from "@/hooks/problems";
+import { useLeaderboard } from "@/hooks/ranking";
 import { initialsOf } from "@/lib/profile";
 import { Brands } from "@/lib/themes";
 import { useAuthSession } from "@/stores/auth-session";
-
-const BADGES = [
-  {
-    ios: "checkmark.seal",
-    android: "verified",
-    label: "First accepted",
-    color: "bg-grow",
-    tint: Brands.colors.growText,
-  },
-  {
-    ios: "flame",
-    android: "local_fire_department",
-    label: "7-day streak",
-    color: "bg-homePink",
-    tint: Brands.colors.homePinkText,
-  },
-  {
-    ios: "sun.max",
-    android: "wb_sunny",
-    label: "Early bird",
-    color: "bg-practice",
-    tint: Brands.colors.homeBlueText,
-  },
-  {
-    ios: "medal",
-    android: "military_tech",
-    label: "Century club",
-    color: "bg-courseMint",
-    tint: Brands.colors.primary,
-  },
-] as const;
-
-const MENU = [
-  {
-    ios: "person",
-    android: "person_outline",
-    label: "Personal information",
-    value: "",
-    href: "/profile-edit",
-  },
-  {
-    ios: "lock",
-    android: "lock",
-    label: "Change password",
-    value: "",
-    href: "/change-password",
-  },
-  {
-    ios: "graduationcap",
-    android: "school",
-    label: "Class and faculty",
-    value: "Class 24 · HCMUT",
-    href: null,
-  },
-  {
-    ios: "chevron.left.forwardslash.chevron.right",
-    android: "code",
-    label: "Default language",
-    value: "C++17",
-    href: null,
-  },
-] as const;
+import { MENU } from "./constant";
 
 export function ProfileView(): ReactElement {
+  const bottomPadding = useBottomNavigationPadding();
   const { profile, isLoading, error, reload } = useProfile();
+  const solvedProblems = useSolvedProblemCount();
+  const leaderboard = useLeaderboard("week", 1);
+  const retrySolvedProblems = solvedProblems.retry;
+  const retryLeaderboard = leaderboard.retry;
   const { session } = useAuthSession();
   const { isSigningOut, submitSignOut } = useSignOut();
   const hasFocused = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
-      if (hasFocused.current) reload();
-      else hasFocused.current = true;
-    }, [reload]),
+      if (!hasFocused.current) {
+        hasFocused.current = true;
+        return;
+      }
+      reload();
+      retrySolvedProblems();
+      retryLeaderboard();
+    }, [reload, retryLeaderboard, retrySolvedProblems]),
   );
 
-  const displayName = profile?.displayName ?? "Student";
+  const displayName = profile?.displayName ?? "";
   const studentId = session?.user.studentId;
+  const rankingData =
+    leaderboard.state.status === "success" ? leaderboard.state.data : null;
+  const rankValue =
+    rankingData?.me.rank === null || rankingData === null
+      ? "—"
+      : `#${rankingData.me.rank}`;
+  const statsError =
+    solvedProblems.state.status === "error"
+      ? solvedProblems.state
+      : leaderboard.state.status === "error"
+        ? leaderboard.state
+        : null;
+  const canRetryStats =
+    (solvedProblems.state.status === "error" &&
+      solvedProblems.state.retryable) ||
+    (leaderboard.state.status === "error" && leaderboard.state.retryable);
+  const stats = [
+    {
+      value:
+        solvedProblems.state.status === "success"
+          ? String(solvedProblems.state.data)
+          : "—",
+      label: "Solved",
+    },
+    { value: rankValue, label: "Current rank" },
+    {
+      value: rankingData ? String(rankingData.me.quizzesPassed) : "—",
+      label: "Quizzes passed this week",
+    },
+  ];
+
+  const retryStats = (): void => {
+    if (solvedProblems.state.status === "error") solvedProblems.retry();
+    if (leaderboard.state.status === "error") leaderboard.retry();
+  };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface">
+    <PrimaryTabScreen active="Profile" className="bg-surface">
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="pb-6"
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
       >
         <View className="bg-learn rounded-bl-[28px] rounded-br-[28px] px-3 pt-2 pb-5 gap-2">
           <View className="h-9 flex-row items-center justify-between">
@@ -146,15 +134,21 @@ export function ProfileView(): ReactElement {
             </View>
             <View className="flex-1 gap-1">
               <Text
-                accessibilityLabel={`Signed in as ${displayName}`}
+                accessibilityLabel={
+                  displayName ? `Signed in as ${displayName}` : undefined
+                }
                 className="text-text font-brand-regular text-[17px]"
                 numberOfLines={1}
               >
-                {isLoading && !profile ? "Loading profile…" : displayName}
+                {isLoading && !profile
+                  ? "Loading profile…"
+                  : displayName || "—"}
               </Text>
-              <Text className="text-textSecondary font-brand-mono text-[10px]">
-                {studentId ? `Student · ${studentId}` : "Student"}
-              </Text>
+              {studentId ? (
+                <Text className="text-textSecondary font-brand-mono text-[10px]">
+                  Student · {studentId}
+                </Text>
+              ) : null}
               {profile?.bio ? (
                 <Text
                   className="text-textSecondary font-brand-light text-[11px] leading-[16px]"
@@ -162,22 +156,7 @@ export function ProfileView(): ReactElement {
                 >
                   {profile.bio}
                 </Text>
-              ) : (
-                <View className="self-start rounded-full bg-surface px-2.5 py-1 flex-row items-center gap-1">
-                  <SymbolView
-                    name={{
-                      ios: "star.fill",
-                      android: "star",
-                      web: "star",
-                    }}
-                    size={12}
-                    tintColor={Brands.colors.homeOrange}
-                  />
-                  <Text className="text-text font-brand-medium text-[10px]">
-                    Level 8 · Problem solver
-                  </Text>
-                </View>
-              )}
+              ) : null}
             </View>
           </View>
         </View>
@@ -198,12 +177,25 @@ export function ProfileView(): ReactElement {
             </View>
           ) : null}
 
+          {statsError ? (
+            <View className="gap-2">
+              <FeedbackBanner message={statsError.message} tone="error" />
+              {canRetryStats ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={retryStats}
+                  className="h-[44px] rounded-[22px] border border-fieldBorder bg-surface items-center justify-center"
+                >
+                  <Text className="text-primary font-brand-medium text-[13px]">
+                    Try again
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+
           <View className="flex-row gap-2">
-            {[
-              ["104", "Solved"],
-              ["#7", "Class rank"],
-              ["86%", "Quiz avg"],
-            ].map(([value, label]) => (
+            {stats.map(({ value, label }) => (
               <View
                 key={label}
                 className="flex-1 rounded-[18px] border border-border bg-surface p-3 gap-1"
@@ -211,45 +203,14 @@ export function ProfileView(): ReactElement {
                 <Text className="text-primary font-brand-mono text-lg">
                   {value}
                 </Text>
-                <Text className="text-textSecondary font-brand-light text-[10px]">
+                <Text
+                  numberOfLines={2}
+                  className="text-textSecondary font-brand-light text-[10px]"
+                >
                   {label}
                 </Text>
               </View>
             ))}
-          </View>
-
-          <View className="bg-surface border border-border rounded-[20px] p-3 gap-2">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-text font-brand-regular text-xs">
-                Badges
-              </Text>
-              <Pressable
-                accessibilityRole="link"
-                className="min-h-11 justify-center"
-              >
-                <Text className="text-primary font-brand-medium text-[11px]">
-                  See all 12
-                </Text>
-              </Pressable>
-            </View>
-            <View className="flex-row gap-2">
-              {BADGES.map((badge) => (
-                <View
-                  key={badge.label}
-                  className={`flex-1 h-12 rounded-2xl items-center justify-center ${badge.color}`}
-                >
-                  <SymbolView
-                    name={{
-                      ios: badge.ios,
-                      android: badge.android,
-                      web: badge.android,
-                    }}
-                    size={21}
-                    tintColor={badge.tint}
-                  />
-                </View>
-              ))}
-            </View>
           </View>
 
           <View className="bg-surface border border-border rounded-[20px] overflow-hidden">
@@ -276,11 +237,6 @@ export function ProfileView(): ReactElement {
                 <Text className="flex-1 text-text font-brand-regular text-xs">
                   {item.label}
                 </Text>
-                {item.value ? (
-                  <Text className="text-textSecondary font-brand-mono text-[10px]">
-                    {item.value}
-                  </Text>
-                ) : null}
                 <SymbolView
                   name={{
                     ios: "chevron.right",
@@ -325,7 +281,6 @@ export function ProfileView(): ReactElement {
           </Pressable>
         </View>
       </ScrollView>
-      <BottomNavigation active="Profile" />
-    </SafeAreaView>
+    </PrimaryTabScreen>
   );
 }

@@ -15,8 +15,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FeedbackBanner } from "@/components/ui";
-import { useProfile, useProfileEditor } from "@/hooks/auth";
 import type { Profile } from "@/domain/auth";
+import { useProfile, useProfileEditor } from "@/hooks/auth";
 import { initialsOf } from "@/lib/profile";
 import { Brands } from "@/lib/themes";
 
@@ -113,9 +113,7 @@ function ProfileEditForm({ profile }: { profile: Profile }): ReactElement {
 
         <View className="gap-2">
           <View className="flex-row items-center justify-between">
-            <Text className="text-text font-brand-medium text-[13px]">
-              Bio
-            </Text>
+            <Text className="text-text font-brand-medium text-[13px]">Bio</Text>
             <Text className="text-textMuted font-brand-mono text-[10px]">
               {editor.bio.length}/1000
             </Text>
@@ -152,9 +150,7 @@ function ProfileEditForm({ profile }: { profile: Profile }): ReactElement {
           disabled={editor.isSaving || editor.isUploadingAvatar}
           onPress={() => save()}
           className={`h-[52px] rounded-[28px] bg-primary items-center justify-center active:opacity-[0.84] active:scale-[0.98] ${
-            editor.isSaving || editor.isUploadingAvatar
-              ? "opacity-[0.72]"
-              : ""
+            editor.isSaving || editor.isUploadingAvatar ? "opacity-[0.72]" : ""
           }`}
         >
           {editor.isSaving ? (

@@ -1,48 +1,62 @@
-import { Redirect, router } from "expo-router";
 import { Image } from "expo-image";
+import { Redirect, router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import type { ReactElement } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-import { BottomNavigation } from "@/components/navigation";
-import { MascotPlaceholder } from "@/components/ui";
+import {
+  PrimaryTabScreen,
+  useBottomNavigationPadding,
+} from "@/components/navigation";
+import {
+  FeedbackBanner,
+  LearningStatus,
+  MascotPlaceholder,
+} from "@/components/ui";
 import { useProfile } from "@/hooks/auth";
 import { useHomeData } from "@/hooks/auth/use-home-data";
-import { useCourseData } from "@/hooks/courses";
+import { usePrioritizedCourses } from "@/hooks/courses";
 import { initialsOf } from "@/lib/profile";
 import { Brands } from "@/lib/themes";
 
 import { HomeCourseCard } from "./home-course-card";
+import { HomeInProgressQuizzes } from "./home-in-progress-quizzes";
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"] as const;
-const HOME_COURSES = [
+const COURSE_ILLUSTRATIONS = [
+  { source: require("../../../assets/images/home/oop.png"), prominent: false },
   {
-    code: "CO2005",
-    illustration: require("../../../assets/images/home/oop.png"),
+    source: require("../../../assets/images/home/programming.png"),
+    prominent: true,
   },
   {
-    code: "CO1003",
-    illustration: require("../../../assets/images/home/programming.png"),
+    source: require("../../../assets/images/home/data-structures.png"),
+    prominent: false,
   },
   {
-    code: "CO2003",
-    illustration: require("../../../assets/images/home/data-structures.png"),
-  },
-  {
-    code: "CO1007",
-    illustration: require("../../../assets/images/home/discrete-structures.png"),
+    source: require("../../../assets/images/home/discrete-structures.png"),
+    prominent: false,
   },
 ] as const;
 
+function getCourseIllustration(courseId: string) {
+  const stableIndex =
+    Array.from(courseId).reduce(
+      (total, character) => total + character.charCodeAt(0),
+      0,
+    ) % COURSE_ILLUSTRATIONS.length;
+  return COURSE_ILLUSTRATIONS[stableIndex];
+}
+
 export function HomeView(): ReactElement {
+  const bottomPadding = useBottomNavigationPadding();
   const session = useHomeData();
   const { profile } = useProfile();
-  const courseData = useCourseData();
-  if (!session || !courseData) return <Redirect href="/sign-in" />;
+  const courseRequest = usePrioritizedCourses();
+  if (!session) return <Redirect href="/sign-in" />;
 
   const { student, home } = session;
-  const { weeklyProgress, course, assignment, quiz, achievement } = home;
+  const { weeklyProgress, assignment, quiz, achievement } = home;
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     day: "numeric",
@@ -50,10 +64,10 @@ export function HomeView(): ReactElement {
   });
 
   return (
-    <SafeAreaView className="flex-1 bg-surface">
+    <PrimaryTabScreen active="Home" className="bg-surface">
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="pb-7"
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
       >
         <View className="bg-splash rounded-bl-[48px] rounded-br-[48px] px-5 pt-2 pb-6 overflow-hidden gap-[18px]">
           <View
@@ -165,73 +179,57 @@ export function HomeView(): ReactElement {
               </Text>
             </Pressable>
           </View>
+          {courseRequest.state.status === "success" &&
+          (courseRequest.state.data.isLoadingProgress ||
+            courseRequest.state.data.hasUnavailableProgress) ? (
+            <View className="gap-1">
+              <FeedbackBanner
+                tone="notice"
+                message={
+                  courseRequest.state.data.hasUnavailableProgress
+                    ? "Some course activity could not be loaded. Course order may be incomplete."
+                    : "Checking course activity…"
+                }
+              />
+              {courseRequest.state.data.hasUnavailableProgress ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={courseRequest.retry}
+                  hitSlop={8}
+                  className="self-start min-h-11 justify-center px-3"
+                >
+                  <Text className="text-primary font-brand-medium text-[13px]">
+                    Retry course activity
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
           <View className="flex-row flex-wrap justify-between gap-y-[14px]">
-            {HOME_COURSES.map(({ code, illustration }) => {
-              const featuredCourse = courseData.courses.find(
-                (item) => item.code === code,
-              );
-              return featuredCourse ? (
-                <HomeCourseCard
-                  key={code}
-                  course={featuredCourse}
-                  illustration={illustration}
+            {courseRequest.state.status === "success" ? (
+              courseRequest.state.data.items.slice(0, 4).map(({ course }) => {
+                const illustration = getCourseIllustration(course.id);
+                return (
+                  <HomeCourseCard
+                    key={course.id}
+                    course={course}
+                    illustration={illustration.source}
+                    prominentIllustration={illustration.prominent}
+                  />
+                );
+              })
+            ) : (
+              <View className="w-full">
+                <LearningStatus
+                  state={courseRequest.state}
+                  retry={courseRequest.retry}
+                  empty="No courses available."
                 />
-              ) : null;
-            })}
+              </View>
+            )}
           </View>
 
-          <Text className="text-text font-brand-regular text-[17px] tracking-[-0.3px]">
-            Continue Learning
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Open ${course.title}`}
-            onPress={() => router.push("/course-detail")}
-            className="rounded-[22px] border-[1px] border-border bg-surface p-[17px] gap-[14px]"
-          >
-            <View className="flex-row items-start gap-3">
-              <View className="w-12 h-12 rounded-[24px] bg-courseMint items-center justify-center">
-                <SymbolView
-                  name={{ ios: "curlybraces", android: "code", web: "code" }}
-                  size={25}
-                  tintColor={Brands.colors.primary}
-                />
-              </View>
-              <View className="flex-1 gap-[2px]">
-                <Text className="text-textSecondary font-brand-mono text-[11px]">
-                  {course.code}
-                </Text>
-                <Text className="text-text font-brand-regular text-[16px] tracking-[-0.2px]">
-                  {course.title}
-                </Text>
-                <Text className="text-textSecondary font-brand-light text-[12px]">
-                  Next: Lesson {course.currentLesson} · {course.nextLesson}
-                </Text>
-              </View>
-              <SymbolView
-                name={{
-                  ios: "chevron.right",
-                  android: "chevron_right",
-                  web: "chevron_right",
-                }}
-                size={22}
-                tintColor={Brands.colors.textMuted}
-              />
-            </View>
-            <View className="flex-row items-center gap-[10px]">
-              <View className="flex-1 h-[7px] rounded-[4px] bg-progressTrack overflow-hidden">
-                <View
-                  className="h-[7px] rounded-[4px] bg-primary"
-                  style={{
-                    width: `${(course.currentLesson / course.totalLessons) * 100}%`,
-                  }}
-                />
-              </View>
-              <Text className="text-primary font-brand-monoMedium text-[11px]">
-                {course.currentLesson}/{course.totalLessons}
-              </Text>
-            </View>
-          </Pressable>
+          <HomeInProgressQuizzes />
 
           <View className="rounded-[22px] bg-practice p-4 gap-[9px] overflow-hidden">
             <View className="flex-row items-center gap-[7px]">
@@ -393,8 +391,6 @@ export function HomeView(): ReactElement {
           </View>
         </View>
       </ScrollView>
-
-      <BottomNavigation active="Home" />
-    </SafeAreaView>
+    </PrimaryTabScreen>
   );
 }
