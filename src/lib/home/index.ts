@@ -1,1 +1,1 @@
-export { createDemoHomeData } from "./demo-home";
+export { homeActivityRepository } from "./activity-repository";
