@@ -23,6 +23,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
+        "android.permission.RECORD_AUDIO",
         "android.permission.RECORD_AUDIO"
       ]
     },
@@ -61,6 +62,12 @@
         "projectId": "43ec1566-6c2c-4fac-a7c6-aac2246d859e"
       }
     },
-    "owner": "dung23"
+    "owner": "dung23",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/43ec1566-6c2c-4fac-a7c6-aac2246d859e"
+    }
   }
 }
