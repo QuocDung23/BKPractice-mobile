@@ -97,8 +97,6 @@ function AppNavigator(): ReactElement {
           <Stack.Screen name="quizzes" />
           <Stack.Screen name="quiz-question" />
           <Stack.Screen name="quiz-result" />
-          <Stack.Screen name="assignments" />
-          <Stack.Screen name="assignment-detail" />
           <Stack.Screen name="ranking" options={getTabOptions} />
           <Stack.Screen name="profile" options={getTabOptions} />
           <Stack.Screen name="profile-edit" />

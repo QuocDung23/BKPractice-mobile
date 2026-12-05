@@ -7,14 +7,12 @@ import type {
   QuizAnswerFeedback,
   QuizAttempt,
   QuizAttemptData,
-  QuizData,
   QuizDifficulty,
   QuizProgress,
   QuizProgressCollection,
 } from "@/domain/quiz";
-import { useHomeData } from "@/hooks/auth/use-home-data";
 import { useLearningRequest } from "@/hooks/learning";
-import { DEMO_QUIZ_DATA, quizRepository } from "@/lib/quiz";
+import { quizRepository } from "@/lib/quiz";
 import { useAuthSession } from "@/stores/auth-session";
 
 async function loadQuizProgress(
@@ -72,10 +70,6 @@ async function loadQuizProgress(
     unavailableQuizIds,
     retryableQuizIds,
   };
-}
-
-export function useQuizData(): QuizData | null {
-  return useHomeData() ? DEMO_QUIZ_DATA : null;
 }
 
 export function useInProgressQuizzes(): LearningRequestResult<readonly InProgressQuiz[]> {

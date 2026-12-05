@@ -1,1 +1,1 @@
-export type { HomeData } from "./home-data";
+export type { HomeActivity, HomeActivityRepository } from "./activity";
