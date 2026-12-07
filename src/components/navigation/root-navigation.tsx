@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
   Inter_300Light,
   Inter_400Regular,
@@ -12,7 +13,7 @@ import { useFonts } from "expo-font";
 import { router, Stack, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
@@ -34,7 +35,13 @@ const PUBLIC_ROUTES = new Set([
 function AppNavigator(): ReactElement {
   useSessionRestore();
   const reduceMotion = useReducedMotion();
-  const { status, notice } = useAuthSession();
+  const { session, status, notice } = useAuthSession();
+  const queryClient = useQueryClient();
+  const userId = session?.user.userId;
+  useEffect(() => {
+    if (!userId) return;
+    return () => queryClient.removeQueries({ queryKey: ["courses", userId] });
+  }, [queryClient, userId]);
   const segments = useSegments();
   const currentRoute = segments[0] ?? "";
   const isPublicRoute = PUBLIC_ROUTES.has(currentRoute);
@@ -116,6 +123,7 @@ function AppNavigator(): ReactElement {
 }
 
 export function RootNavigation(): ReactElement | null {
+  const [queryClient] = useState(() => new QueryClient());
   const [fontsLoaded, fontError] = useFonts({
     Inter_300Light,
     Inter_400Regular,
@@ -134,7 +142,9 @@ export function RootNavigation(): ReactElement | null {
   return (
     <AuthSessionProvider>
       <StatusBar style="dark" />
-      <AppNavigator />
+      <QueryClientProvider client={queryClient}>
+        <AppNavigator />
+      </QueryClientProvider>
     </AuthSessionProvider>
   );
 }

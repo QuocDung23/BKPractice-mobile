@@ -10,7 +10,11 @@ import { useAuthSession } from "@/stores/auth-session";
 
 export function useHomeActivity(): LearningRequestResult<HomeActivity> {
   const { session } = useAuthSession();
-  const request = useLearningRequest(session?.tokens.accessToken, homeActivityRepository.get);
+  const request = useLearningRequest(
+    session?.tokens.accessToken,
+    homeActivityRepository.get,
+    { keepDataOnRefresh: true },
+  );
   const focusedBefore = useRef(false);
   const { retry } = request;
 

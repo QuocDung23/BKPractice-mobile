@@ -118,7 +118,7 @@ export function ChapterQuizRow({
       >
         {quiz.title}
       </Text>
-      <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      <View className="min-h-[22px] flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <View className="flex-row flex-wrap items-center gap-1.5">
           {badge && <DifficultyBadge {...badge} variant="quiz" />}
           {status ? (

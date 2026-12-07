@@ -1,5 +1,5 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState, type ReactElement } from "react";
+import { useCallback, useRef, useState, type ReactElement } from "react";
 import { ScrollView, View } from "react-native";
 import {
   SafeAreaView,
@@ -37,14 +37,13 @@ export function ChapterDetailView({
   const setChapterFilter = useLearningFilters((state) => state.setChapterFilter);
   const [isDifficultyFilterOpen, setIsDifficultyFilterOpen] = useState(false);
   const insets = useSafeAreaInsets();
-  const quizProgress = useQuizProgress(
-    chapter.quizzes.map((quiz) => quiz.id),
-    activeTab === "quizzes",
-  );
+  const quizProgress = useQuizProgress(chapter.quizzes.map((quiz) => quiz.id));
   const retryQuizProgress = quizProgress.retry;
+  const hasFocused = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      retryQuizProgress();
+      if (hasFocused.current) retryQuizProgress();
+      hasFocused.current = true;
       retryActivityProgress();
     }, [retryActivityProgress, retryQuizProgress]),
   );
@@ -67,6 +66,7 @@ export function ChapterDetailView({
           onBack={onBack}
         />
         <ScrollView
+          key={activeTab}
           className="flex-1 bg-background"
           keyboardShouldPersistTaps="handled"
           contentContainerClassName="grow gap-3 px-5 pt-4"

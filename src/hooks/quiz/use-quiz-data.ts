@@ -141,13 +141,14 @@ export function useQuizResult(
 
 export function useQuizProgress(
   quizIds: readonly string[],
-  enabled = true,
 ): LearningRequestResult<QuizProgressCollection> {
   const uniqueQuizIds = [...new Set(quizIds)];
-  const key = enabled && uniqueQuizIds.length
-    ? `quiz-progress:${uniqueQuizIds.join(",")}`
+  const key = uniqueQuizIds.length
+    ? `quiz-progress:${JSON.stringify(uniqueQuizIds)}`
     : undefined;
-  return useLearningRequest(key, (token) =>
-    loadQuizProgress(token, uniqueQuizIds),
+  return useLearningRequest(
+    key,
+    (token) => loadQuizProgress(token, uniqueQuizIds),
+    { keepDataOnRefresh: true },
   );
 }

@@ -26,6 +26,7 @@ export function describeLearningFailure(error: unknown): {
 export function useLearningRequest<T>(
   key: string | undefined,
   load: (token: string) => Promise<T>,
+  { keepDataOnRefresh = false }: { keepDataOnRefresh?: boolean } = {},
 ): LearningRequestResult<T> {
   const { session, status } = useAuthSession();
   const userId = session?.user.userId;
@@ -81,8 +82,9 @@ export function useLearningRequest<T>(
       : completed &&
           status === "signedIn" &&
           completed.key === key &&
-          completed.revision === revision &&
-          completed.userId === userId
+          completed.userId === userId &&
+          (completed.revision === revision ||
+            (keepDataOnRefresh && completed.state.status === "success"))
         ? completed.state
         : { status: "loading" };
   const retry = useCallback(
