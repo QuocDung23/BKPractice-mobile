@@ -1,6 +1,7 @@
 import type { ProblemFilter } from "@/domain/problems";
 
 import type { ChapterActivityTab } from "./chapter-detail-header";
+import { FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight } from "react-native-reanimated";
 
 export const DIFFICULTY_FILTERS: readonly ProblemFilter[] = [
   "All",
@@ -23,3 +24,8 @@ export const ACTIVITY_TABS: readonly {
   { id: "problems", label: "Problems" },
   { id: "quizzes", label: "Quizzes" },
 ];
+
+export const FILTERS_ENTERING = FadeInRight.duration(180);
+export const FILTERS_EXITING = FadeOutLeft.duration(160);
+export const ACTIVITY_TABS_ENTERING = FadeInLeft.duration(180);
+export const ACTIVITY_TABS_EXITING = FadeOutRight.duration(160);

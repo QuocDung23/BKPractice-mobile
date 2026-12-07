@@ -1,27 +1,22 @@
 import { SymbolView } from "expo-symbols";
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
-import Animated, {
-  FadeInLeft,
-  FadeInRight,
-  FadeOutLeft,
-  FadeOutRight,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
+import { DetailHeader } from "@/components/ui";
 import type { CourseChapter } from "@/domain/courses";
 import { Brands } from "@/lib/themes";
 import {
   ACTIVITY_FILTERS,
   ACTIVITY_TABS,
+  ACTIVITY_TABS_ENTERING,
+  ACTIVITY_TABS_EXITING,
+  FILTERS_ENTERING,
+  FILTERS_EXITING,
   type ChapterActivityFilter,
 } from "./constant";
 
 export type ChapterActivityTab = "problems" | "quizzes";
-
-const FILTERS_ENTERING = FadeInRight.duration(180);
-const FILTERS_EXITING = FadeOutLeft.duration(160);
-const ACTIVITY_TABS_ENTERING = FadeInLeft.duration(180);
-const ACTIVITY_TABS_EXITING = FadeOutRight.duration(160);
 
 type ChapterDetailHeaderProps = {
   chapter: CourseChapter;
@@ -48,30 +43,12 @@ export function ChapterDetailHeader({
 }: ChapterDetailHeaderProps): ReactElement {
   return (
     <View className="gap-3 bg-background px-5 pt-1 pb-4">
-      <View className="min-h-11 flex-row items-center gap-1">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back to course chapters"
-          onPress={onBack}
-          className="min-h-11 min-w-6 justify-center"
-        >
-          <SymbolView
-            name={{
-              ios: "chevron.left",
-              android: "arrow_back",
-              web: "arrow_back",
-            }}
-            size={19}
-            tintColor={Brands.colors.primary}
-          />
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          numberOfLines={1}
-          className="min-w-0 flex-1 text-text font-brand-regular text-[23px]"
-        >
-          {chapter.title}
-        </Text>
+      <View className="-mx-5">
+        <DetailHeader
+          title={chapter.title}
+          onBack={onBack}
+          backLabel="Go back to course chapters"
+        />
       </View>
 
       <View className="gap-1">
