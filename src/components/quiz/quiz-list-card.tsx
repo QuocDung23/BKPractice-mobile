@@ -18,7 +18,7 @@ export function QuizListCard({ quiz }: QuizListCardProps): ReactElement {
       accessibilityState={{ disabled: !quiz.available }}
       disabled={!quiz.available}
       onPress={() => router.push("/quiz-question")}
-      className="min-h-[106px] rounded-[20px] border-[1px] border-border bg-surface p-[15px] flex-row items-start gap-3 active:opacity-[0.84]"
+      className="border border-border bg-surface min-h-[106px] rounded-[20px] p-[15px] flex-row items-start gap-3 active:opacity-[0.84]"
     >
       <View
         className={`w-11 h-11 rounded-[22px] items-center justify-center ${isMint ? "bg-courseMint" : "bg-practice"}`}

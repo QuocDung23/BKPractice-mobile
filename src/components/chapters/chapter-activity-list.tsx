@@ -43,7 +43,6 @@ export function ChapterActivityList({
           quizzes={chapter.quizzes}
           filter={filter}
           progress={quizProgress.state}
-          retryProgress={quizProgress.retry}
         />
       )}
     </View>

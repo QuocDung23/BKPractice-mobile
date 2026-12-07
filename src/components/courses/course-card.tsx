@@ -60,7 +60,7 @@ export function CourseCard({
       onPress={() =>
         router.push({ pathname: "/course-detail", params: { id: course.id } })
       }
-      className="gap-[13px] rounded-[40px] border border-border bg-surface px-4 py-6 active:opacity-[0.82]"
+      className="border border-border bg-surface gap-[13px] rounded-[40px] px-4 py-6 active:opacity-[0.82]"
     >
       <View className="flex-row items-start gap-3">
         <View
