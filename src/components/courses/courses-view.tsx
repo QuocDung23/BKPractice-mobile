@@ -27,10 +27,7 @@ export function CoursesView(): ReactElement {
     search.query.trim(),
   );
   const courseItems = state.status === "success" ? state.data.items : [];
-  const activityRequest = useCourseActivity(
-    courseItems,
-    courseItems.length > 0,
-  );
+  const activityRequest = useCourseActivity(courseItems.map(({ id }) => id));
   const activity =
     activityRequest.state.status === "success"
       ? activityRequest.state.data

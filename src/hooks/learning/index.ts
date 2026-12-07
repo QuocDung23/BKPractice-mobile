@@ -50,22 +50,15 @@ export function useLearningRequest<T>(
   useEffect(() => {
     if (status !== "signedIn" || !key || !userId) return;
     let active = true;
+    const request = { key, userId, revision };
     run().then(
       (data) => {
-        if (active)
-          setCompleted({
-            key,
-            userId,
-            revision,
-            state: { status: "success", data },
-          });
+        if (active) setCompleted({ ...request, state: { status: "success", data } });
       },
       (error: unknown) => {
         if (active) {
           setCompleted({
-            key,
-            userId,
-            revision,
+            ...request,
             state: { status: "error", ...describeLearningFailure(error) },
           });
         }
@@ -76,20 +69,20 @@ export function useLearningRequest<T>(
     };
   }, [key, revision, status, userId]);
 
-  const state: LearningRequest<T> =
-    !key || status === "signedOut"
-      ? { status: "idle" }
-      : completed &&
-          status === "signedIn" &&
-          completed.key === key &&
-          completed.userId === userId &&
-          (completed.revision === revision ||
-            (keepDataOnRefresh && completed.state.status === "success"))
-        ? completed.state
-        : { status: "loading" };
   const retry = useCallback(
     () => setRevision((current) => current + 1),
     [],
   );
-  return { state, retry };
+
+  if (!key || status === "signedOut") return { state: { status: "idle" }, retry };
+  if (
+    status === "signedIn" &&
+    completed?.key === key &&
+    completed.userId === userId &&
+    (completed.revision === revision ||
+      (keepDataOnRefresh && completed.state.status === "success"))
+  ) {
+    return { state: completed.state, retry };
+  }
+  return { state: { status: "loading" }, retry };
 }

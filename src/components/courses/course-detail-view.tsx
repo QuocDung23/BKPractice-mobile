@@ -20,20 +20,7 @@ export function CourseDetailView({
   const courseRequest = usePublishedCourse(id);
   const course =
     courseRequest.state.status === "success" ? courseRequest.state.data : null;
-  const activityCourses = course
-    ? [
-        {
-          id: course.id,
-          slug: course.slug,
-          title: course.title,
-          chapterCount: course.chapters.length,
-        },
-      ]
-    : [];
-  const progressRequest = useCourseActivity(
-    activityCourses,
-    activityCourses.length > 0,
-  );
+  const progressRequest = useCourseActivity(course ? [course.id] : []);
   const selectedChapter = course?.chapters.find(
     (chapter) => chapter.id === chapterId,
   );

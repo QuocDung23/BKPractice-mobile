@@ -22,9 +22,9 @@ export function usePrioritizedCourses(): LearningRequestResult<PrioritizedCourse
     items: CourseWithProgress[];
   }>();
   const courseRequest = usePublishedCourses(1, "");
-  const courses = courseRequest.state.status === "success" ? courseRequest.state.data : null;
-  const courseItems = courses?.items ?? [];
-  const activityRequest = useCourseActivity(courseItems, courseItems.length > 0);
+  const coursePage =
+    courseRequest.state.status === "success" ? courseRequest.state.data : null;
+  const activityRequest = useCourseActivity(coursePage?.items.map(({ id }) => id) ?? []);
 
   if (snapshot && (!focused || snapshot.userId !== userId)) {
     setSnapshot(undefined);
@@ -32,25 +32,17 @@ export function usePrioritizedCourses(): LearningRequestResult<PrioritizedCourse
   if (courseRequest.state.status !== "success") {
     return { state: courseRequest.state, retry: courseRequest.retry };
   }
-  const coursePage = courseRequest.state.data;
-  if (!coursePage.items.length) {
-    return {
-      state: {
-        status: "success",
-        data: { ...coursePage, items: [], hasUnavailableProgress: false },
-      },
-      retry: courseRequest.retry,
-    };
-  }
-
-  if (activityRequest.state.status === "loading" && snapshot?.userId !== userId) {
+  const page = courseRequest.state.data;
+  const currentItems = snapshot?.userId === userId ? snapshot?.items : undefined;
+  if (activityRequest.state.status === "loading" && !currentItems) {
     return { state: activityRequest.state, retry: activityRequest.retry };
   }
 
   const activity = activityRequest.state.status === "success" ? activityRequest.state.data : null;
-  const currentItems = snapshot?.userId === userId ? snapshot?.items : undefined;
-  const items = currentItems ?? prioritizeCourses(coursePage.items, activity?.progressByCourseId ?? new Map());
-  if (focused && userId && !currentItems && activityRequest.state.status !== "loading") {
+  const items = page.items.length
+    ? (currentItems ?? prioritizeCourses(page.items, activity?.progressByCourseId ?? new Map()))
+    : [];
+  if (focused && userId && !currentItems && items.length) {
     setSnapshot({ userId, items });
   }
 
@@ -58,11 +50,11 @@ export function usePrioritizedCourses(): LearningRequestResult<PrioritizedCourse
     state: {
       status: "success",
       data: {
-        ...coursePage,
+        ...page,
         items,
         hasUnavailableProgress: activity?.hasUnavailableProgress ?? (activityRequest.state.status === "error"),
       },
     },
-    retry: activityRequest.retry,
+    retry: page.items.length ? activityRequest.retry : courseRequest.retry,
   };
 }

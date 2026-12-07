@@ -3,7 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 
 import { AuthFailure } from "@/domain/auth";
-import type { CourseProgress, PublishedCourse } from "@/domain/courses";
+import type { CourseProgress } from "@/domain/courses";
 import type { LearningRequestResult } from "@/domain/learning";
 import { courseRepository } from "@/lib/courses";
 import { useAuthSession } from "@/stores/auth-session";
@@ -14,13 +14,12 @@ export type CourseActivity = {
 };
 
 export function useCourseActivity(
-  courses: readonly PublishedCourse[],
-  enabled = true,
+  courseIds: readonly string[],
 ): LearningRequestResult<CourseActivity> {
   const { session, status } = useAuthSession();
   const client = useQueryClient();
   const userId = session?.user.userId;
-  const ids = enabled ? [...new Set(courses.map(({ id }) => id))] : [];
+  const ids = [...new Set(courseIds)];
   const idsKey = JSON.stringify(ids);
   const progress = useQueries({
     queries: ids.map((id) => ({
@@ -35,14 +34,14 @@ export function useCourseActivity(
     })),
   });
   const refresh = useCallback((staleOnly: boolean) => {
-    const courseIds: string[] = JSON.parse(idsKey);
     if (status !== "signedIn") return;
+    const idsToRefresh = new Set<string>(JSON.parse(idsKey));
     void client.refetchQueries({
       queryKey: ["courses", userId, "progress"],
       type: "active",
       stale: staleOnly ? true : undefined,
       predicate: ({ queryKey }) =>
-        typeof queryKey[3] === "string" && courseIds.includes(queryKey[3]),
+        typeof queryKey[3] === "string" && idsToRefresh.has(queryKey[3]),
     }, { cancelRefetch: false });
   }, [client, idsKey, status, userId]);
 
@@ -53,8 +52,10 @@ export function useCourseActivity(
   if (progress.some((query) => query.isPending)) return { state: { status: "loading" }, retry };
 
   const progressByCourseId = new Map<string, CourseProgress>();
-  for (const query of progress) {
-    if (query.data) progressByCourseId.set(query.data.courseId, query.data);
+  for (const { data, error } of progress) {
+    const unavailable =
+      error instanceof AuthFailure && [401, 403, 404].includes(error.status);
+    if (data && !unavailable) progressByCourseId.set(data.courseId, data);
   }
   return {
     state: {

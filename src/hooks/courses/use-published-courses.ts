@@ -35,17 +35,15 @@ export function usePublishedCourses(page: number, query: string): LearningReques
     ...getCourseListOptions(userId, token, page, query),
     enabled: status === "signedIn" && !!session,
   });
-  const { refetch } = result;
-  return {
-    state: status === "signedOut"
-      ? { status: "idle" }
-      : result.data && !(result.error instanceof AuthFailure && [401, 403, 404].includes(result.error.status ?? 0))
-        ? { status: "success", data: result.data }
-        : result.error
-          ? { status: "error", ...describeLearningFailure(result.error) }
-          : { status: "loading" },
-    retry: useCallback(() => { void refetch(); }, [refetch]),
-  };
+  const { data, error, refetch } = result;
+  const retry = useCallback(() => { void refetch(); }, [refetch]);
+  const unavailable =
+    error instanceof AuthFailure && [401, 403, 404].includes(error.status);
+
+  if (status === "signedOut") return { state: { status: "idle" }, retry };
+  if (data && !unavailable) return { state: { status: "success", data }, retry };
+  if (error) return { state: { status: "error", ...describeLearningFailure(error) }, retry };
+  return { state: { status: "loading" }, retry };
 }
 
 export function usePrefetchPublishedCourses(): () => void {
