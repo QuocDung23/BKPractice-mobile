@@ -3,9 +3,10 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { DetailHeader } from "@/components/ui";
+import { DetailHeader, FilterControl } from "@/components/ui";
 import type { CourseChapter } from "@/domain/courses";
 import { Brands } from "@/lib/themes";
+import type { ChapterActivityFilter, ChapterActivityTab } from "@/stores/learning-filters";
 import {
   ACTIVITY_FILTERS,
   ACTIVITY_TABS,
@@ -13,10 +14,7 @@ import {
   ACTIVITY_TABS_EXITING,
   FILTERS_ENTERING,
   FILTERS_EXITING,
-  type ChapterActivityFilter,
 } from "./constant";
-
-export type ChapterActivityTab = "problems" | "quizzes";
 
 type ChapterDetailHeaderProps = {
   chapter: CourseChapter;
@@ -104,32 +102,12 @@ export function ChapterDetailHeader({
             exiting={FILTERS_EXITING}
             className="min-w-0 flex-1"
           >
-            <View className="flex-row flex-wrap items-center gap-1.5">
-              {ACTIVITY_FILTERS.map((option) => {
-                const selected = filter === option;
-                return (
-                  <Pressable
-                    key={option}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => onFilterChange(option)}
-                    className={`min-h-9 items-center justify-center rounded-xl border px-2.5 ${
-                      selected
-                        ? "border-primary bg-primary"
-                        : "border-border bg-surface"
-                    }`}
-                  >
-                    <Text
-                      className={`font-brand-medium text-[9px] ${
-                        selected ? "text-surface" : "text-textSecondary"
-                      }`}
-                    >
-                      {option}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <FilterControl
+              compact
+              options={ACTIVITY_FILTERS}
+              value={filter}
+              onChange={onFilterChange}
+            />
           </Animated.View>
         ) : (
           <Animated.View

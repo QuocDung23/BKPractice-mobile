@@ -10,12 +10,10 @@ import type { CourseChapter, CourseProgress } from "@/domain/courses";
 import type { LearningRequest } from "@/domain/learning";
 import { useQuizProgress } from "@/hooks/quiz";
 
+import { useLearningFilters, type ChapterActivityTab } from "@/stores/learning-filters";
+
 import { ChapterActivityList } from "./chapter-activity-list";
-import type { ChapterActivityFilter } from "./constant";
-import {
-  ChapterDetailHeader,
-  type ChapterActivityTab,
-} from "./chapter-detail-header";
+import { ChapterDetailHeader } from "./chapter-detail-header";
 
 type ChapterDetailViewProps = {
   chapter: CourseChapter;
@@ -33,7 +31,10 @@ export function ChapterDetailView({
   onBack,
 }: ChapterDetailViewProps): ReactElement {
   const [activeTab, setActiveTab] = useState<ChapterActivityTab>("problems");
-  const [filter, setFilter] = useState<ChapterActivityFilter>("All");
+  const filter = useLearningFilters(
+    (state) => state.chapterFilters[chapter.id]?.[activeTab] ?? "All",
+  );
+  const setChapterFilter = useLearningFilters((state) => state.setChapterFilter);
   const [isDifficultyFilterOpen, setIsDifficultyFilterOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const quizProgress = useQuizProgress(
@@ -60,11 +61,9 @@ export function ChapterDetailView({
           activeTab={activeTab}
           filter={filter}
           isDifficultyFilterOpen={isDifficultyFilterOpen}
+          onToggleDifficultyFilter={() => setIsDifficultyFilterOpen((open) => !open)}
           onTabChange={setActiveTab}
-          onFilterChange={setFilter}
-          onToggleDifficultyFilter={() =>
-            setIsDifficultyFilterOpen((open) => !open)
-          }
+          onFilterChange={(value) => setChapterFilter(chapter.id, activeTab, value)}
           onBack={onBack}
         />
         <ScrollView

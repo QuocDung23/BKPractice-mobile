@@ -5,22 +5,23 @@ import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { PrimaryTabScreen, useBottomNavigationPadding } from "@/components/navigation";
 import {
   FeedbackBanner,
+  FilterControl,
   LearningPagination,
   LearningStatus,
 } from "@/components/ui";
 import { getCourseActivityStatus } from "@/domain/courses";
 import { useCourseActivity, usePublishedCourses } from "@/hooks/courses";
 import { Brands } from "@/lib/themes";
+import { useLearningFilters } from "@/stores/learning-filters";
 
 import { COURSE_FILTERS } from "./constant";
 import { CourseCard } from "./course-card";
 
-type CourseFilter = (typeof COURSE_FILTERS)[number];
-
 export function CoursesView(): ReactElement {
   const bottomPadding = useBottomNavigationPadding();
   const [search, setSearch] = useState({ page: 1, query: "" });
-  const [activeFilter, setActiveFilter] = useState<CourseFilter>("All");
+  const activeFilter = useLearningFilters((state) => state.courseFilter);
+  const setCourseFilter = useLearningFilters((state) => state.setCourseFilter);
   const { state, retry } = usePublishedCourses(
     search.page,
     search.query.trim(),
@@ -72,30 +73,14 @@ export function CoursesView(): ReactElement {
             className="h-full min-w-0 flex-1 text-text font-brand-regular"
           />
         </View>
-        <View className="flex-row items-center gap-2">
-          {COURSE_FILTERS.map((filter) => {
-            const selected = activeFilter === filter;
-            return (
-              <Pressable
-                key={filter}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => {
-                  setActiveFilter(filter);
-                  setSearch((current) => ({ ...current, page: 1 }));
-                }}
-                className={`min-h-10 items-center justify-center rounded-2xl border px-[14px] ${selected ? "border-primary bg-primary" : "border-border bg-resultRowBackground"}`}
-              >
-                <Text
-                  numberOfLines={1}
-                  className={`font-brand-medium text-[11px] ${selected ? "text-surface" : "text-textSecondary"}`}
-                >
-                  {filter}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <FilterControl
+          options={COURSE_FILTERS}
+          value={activeFilter}
+          onChange={(filter) => {
+            setCourseFilter(filter);
+            setSearch((current) => ({ ...current, page: 1 }));
+          }}
+        />
       </View>
 
       <ScrollView

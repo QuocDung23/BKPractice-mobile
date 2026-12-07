@@ -1,7 +1,7 @@
-import type { ProblemFilter } from "@/domain/problems";
-
-import type { ChapterActivityTab } from "./chapter-detail-header";
 import { FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight } from "react-native-reanimated";
+
+import type { ProblemFilter } from "@/domain/problems";
+import type { ChapterActivityFilter, ChapterActivityTab } from "@/stores/learning-filters";
 
 export const DIFFICULTY_FILTERS: readonly ProblemFilter[] = [
   "All",
@@ -9,8 +9,6 @@ export const DIFFICULTY_FILTERS: readonly ProblemFilter[] = [
   "Medium",
   "Hard",
 ];
-
-export type ChapterActivityFilter = ProblemFilter | "Done";
 
 export const ACTIVITY_FILTERS: readonly ChapterActivityFilter[] = [
   ...DIFFICULTY_FILTERS,

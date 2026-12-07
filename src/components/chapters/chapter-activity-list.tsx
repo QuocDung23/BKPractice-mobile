@@ -10,8 +10,7 @@ import type {
 } from "@/domain/learning";
 import type { QuizProgressCollection } from "@/domain/quiz";
 
-import type { ChapterActivityFilter } from "./constant";
-import type { ChapterActivityTab } from "./chapter-detail-header";
+import type { ChapterActivityFilter, ChapterActivityTab } from "@/stores/learning-filters";
 
 type ChapterActivityListProps = {
   chapter: CourseChapter;
