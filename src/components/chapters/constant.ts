@@ -15,13 +15,12 @@ export const ACTIVITY_FILTERS: readonly ChapterActivityFilter[] = [
   "Done",
 ];
 
-export const ACTIVITY_TABS: readonly {
-  id: ChapterActivityTab;
-  label: string;
-}[] = [
-  { id: "problems", label: "Problems" },
-  { id: "quizzes", label: "Quizzes" },
-];
+export const ACTIVITY_TABS: readonly ChapterActivityTab[] = ["problems", "quizzes"];
+
+export const ACTIVITY_TAB_LABELS: Readonly<Record<ChapterActivityTab, string>> = {
+  problems: "Problems",
+  quizzes: "Quizzes",
+};
 
 export const FILTERS_ENTERING = FadeInRight.duration(180);
 export const FILTERS_EXITING = FadeOutLeft.duration(160);

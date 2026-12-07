@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState, type ReactElement } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
+import Animated from "react-native-reanimated";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -8,6 +9,7 @@ import {
 
 import type { CourseChapter, CourseProgress } from "@/domain/courses";
 import type { LearningRequest } from "@/domain/learning";
+import { useFilterTransition } from "@/hooks/use-filter-transition";
 import { useQuizProgress } from "@/hooks/quiz";
 
 import { useLearningFilters, type ChapterActivityTab } from "@/stores/learning-filters";
@@ -34,6 +36,7 @@ export function ChapterDetailView({
   const filter = useLearningFilters(
     (state) => state.chapterFilters[chapter.id]?.[activeTab] ?? "All",
   );
+  const resultsStyle = useFilterTransition(`${activeTab}:${filter}`);
   const setChapterFilter = useLearningFilters((state) => state.setChapterFilter);
   const [isDifficultyFilterOpen, setIsDifficultyFilterOpen] = useState(false);
   const insets = useSafeAreaInsets();
@@ -65,7 +68,8 @@ export function ChapterDetailView({
           onFilterChange={(value) => setChapterFilter(chapter.id, activeTab, value)}
           onBack={onBack}
         />
-        <ScrollView
+        <Animated.ScrollView
+          style={resultsStyle}
           key={activeTab}
           className="flex-1 bg-background"
           keyboardShouldPersistTaps="handled"
@@ -80,7 +84,7 @@ export function ChapterDetailView({
             retryActivityProgress={retryActivityProgress}
             quizProgress={quizProgress}
           />
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
     </SafeAreaView>
   );

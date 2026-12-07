@@ -1,6 +1,7 @@
 import { SymbolView } from "expo-symbols";
 import { useState, type ReactElement } from "react";
-import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { PrimaryTabScreen, useBottomNavigationPadding } from "@/components/navigation";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui";
 import { getCourseActivityStatus } from "@/domain/courses";
 import { useCourseActivity, usePublishedCourses } from "@/hooks/courses";
+import { useFilterTransition } from "@/hooks/use-filter-transition";
 import { Brands } from "@/lib/themes";
 import { useLearningFilters } from "@/stores/learning-filters";
 
@@ -37,6 +39,10 @@ export function CoursesView(): ReactElement {
     activeFilter !== "All" &&
     courseItems.length > 0 &&
     activityRequest.state.status !== "success";
+  const resultsStyle = useFilterTransition(
+    activeFilter,
+    state.status === "success" && !waitingForFilteredActivity,
+  );
   const visibleCourses =
     activeFilter === "All"
       ? courseItems
@@ -85,7 +91,8 @@ export function CoursesView(): ReactElement {
         />
       </View>
 
-      <FlatList
+      <Animated.FlatList
+        style={resultsStyle}
         className="flex-1 bg-background"
         contentContainerStyle={{
           flexGrow: 1,

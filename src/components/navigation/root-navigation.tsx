@@ -14,16 +14,18 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { router, Stack, useSegments } from "expo-router";
+import { router, Stack, usePathname, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState, type ReactElement } from "react";
-import { ActivityIndicator, Platform, View } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
+import { ActivityIndicator, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useSessionRestore } from "@/hooks/auth";
 import { Brands } from "@/lib/themes";
 import { AuthSessionProvider, useAuthSession } from "@/stores/auth-session";
+
+import { BottomNavigation, PRIMARY_TABS } from "./bottom-navigation";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,7 +40,6 @@ const PUBLIC_ROUTES = new Set([
 
 function AppNavigator(): ReactElement {
   useSessionRestore();
-  const reduceMotion = useReducedMotion();
   const { session, status, notice } = useAuthSession();
   const queryClient = useQueryClient();
   const userId = session?.user.userId;
@@ -46,6 +47,8 @@ function AppNavigator(): ReactElement {
     if (!userId) return;
     return () => queryClient.removeQueries({ queryKey: ["courses", userId] });
   }, [queryClient, userId]);
+  const pathname = usePathname();
+  const primaryTab = PRIMARY_TABS.find((tab) => tab.href === pathname);
   const segments = useSegments();
   const currentRoute =
     segments.find((segment) => !segment.startsWith("(")) ?? "";
@@ -69,20 +72,13 @@ function AppNavigator(): ReactElement {
 
   function getTabOptions({ route }: { route: { params?: object } }) {
     const { params } = route;
-    const direction =
-      params && "tabSwipe" in params ? params.tabSwipe : undefined;
-    if (direction !== "left" && direction !== "right") {
+    if (!params || !("tabFrom" in params) || typeof params.tabFrom !== "string") {
       return { gestureEnabled: false };
     }
 
-    const forwardAnimation =
-      Platform.OS === "ios" ? "simple_push" : "slide_from_right";
-    const swipeAnimation =
-      direction === "left" ? forwardAnimation : "slide_from_left";
     return {
       gestureEnabled: false,
-      animation: reduceMotion ? "none" : swipeAnimation,
-      animationDuration: 280,
+      animation: "none",
     } as const;
   }
 
@@ -125,6 +121,9 @@ function AppNavigator(): ReactElement {
 
         <Stack.Screen name="(quiz)/rank-up-preview" />
       </Stack>
+      {status === "signedIn" && primaryTab ? (
+        <BottomNavigation active={primaryTab.label} />
+      ) : null}
       {showGate ? (
         <View
           accessibilityLabel="Checking your session"
@@ -155,11 +154,13 @@ export function RootNavigation(): ReactElement | null {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <AuthSessionProvider>
-      <StatusBar style="dark" />
-      <QueryClientProvider client={queryClient}>
-        <AppNavigator />
-      </QueryClientProvider>
-    </AuthSessionProvider>
+    <GestureHandlerRootView>
+      <AuthSessionProvider>
+        <StatusBar style="dark" />
+        <QueryClientProvider client={queryClient}>
+          <AppNavigator />
+        </QueryClientProvider>
+      </AuthSessionProvider>
+    </GestureHandlerRootView>
   );
 }

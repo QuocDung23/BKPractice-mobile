@@ -9,6 +9,7 @@ import { Brands } from "@/lib/themes";
 import type { ChapterActivityFilter, ChapterActivityTab } from "@/stores/learning-filters";
 import {
   ACTIVITY_FILTERS,
+  ACTIVITY_TAB_LABELS,
   ACTIVITY_TABS,
   ACTIVITY_TABS_ENTERING,
   ACTIVITY_TABS_EXITING,
@@ -103,7 +104,7 @@ export function ChapterDetailHeader({
             className="min-w-0 flex-1"
           >
             <FilterControl
-              compact
+              variant="compact"
               options={ACTIVITY_FILTERS}
               value={filter}
               onChange={onFilterChange}
@@ -116,32 +117,12 @@ export function ChapterDetailHeader({
             exiting={ACTIVITY_TABS_EXITING}
             className="min-w-0 flex-1"
           >
-            <View className="flex-row items-center gap-2">
-              {ACTIVITY_TABS.map((tab) => {
-                const selected = activeTab === tab.id;
-                return (
-                  <Pressable
-                    key={tab.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => onTabChange(tab.id)}
-                    className={`min-h-10 items-center justify-center rounded-2xl border px-[14px] ${
-                      selected
-                        ? "border-primary bg-primary"
-                        : "border-border bg-resultRowBackground"
-                    }`}
-                  >
-                    <Text
-                      className={`font-brand-medium text-[11px] ${
-                        selected ? "text-surface" : "text-textSecondary"
-                      }`}
-                    >
-                      {tab.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <FilterControl
+              options={ACTIVITY_TABS}
+              labels={ACTIVITY_TAB_LABELS}
+              value={activeTab}
+              onChange={onTabChange}
+            />
           </Animated.View>
         )}
         <Pressable
