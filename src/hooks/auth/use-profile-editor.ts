@@ -8,9 +8,9 @@ import {
   uploadAvatar,
   type Profile,
   type ProfileUpdate,
+  profileRepository,
+  writeCachedProfile,
 } from "@/domain/auth";
-import { profileRepository } from "@/lib/auth";
-import { writeCachedProfile } from "@/lib/profile";
 import { useAuthSession } from "@/stores/auth-session";
 
 const MAX_AVATAR_BYTES = 52_428_800;

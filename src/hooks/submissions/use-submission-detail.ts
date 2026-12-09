@@ -3,9 +3,8 @@ import { useIsFocused } from "expo-router";
 
 import { AuthFailure } from "@/domain/auth";
 import type { SubmissionDetail } from "@/domain/submissions";
-import { isSubmissionPending } from "@/domain/submissions";
+import { isSubmissionPending, submissionRepository } from "@/domain/submissions";
 import { describeLearningFailure } from "@/hooks/learning";
-import { submissionRepository } from "@/lib/submissions";
 import { useAuthSession } from "@/stores/auth-session";
 
 export type SubmissionDetailRequest =

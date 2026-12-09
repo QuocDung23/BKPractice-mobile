@@ -1,4 +1,4 @@
-import type { HomeActivity, HomeActivityRepository } from "@/domain/home";
+import type { HomeActivity, HomeActivityRepository } from "./activity";
 import { fetchLearning, readCount, readList, readObject, readText } from "@/lib/learning";
 
 function readDate(value: unknown): string {

@@ -1,6 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 
-import type { AuthTokens, SessionStore } from "@/domain/auth";
+import type { SessionStore } from "./repositories";
+import type { AuthTokens } from "./types";
 
 const TOKENS_KEY = "bkpractice.auth.tokens";
 

@@ -4,7 +4,7 @@ import type {
 } from "@/domain/ranking";
 import type { LearningRequestResult } from "@/domain/learning";
 import { useLearningRequest } from "@/hooks/learning";
-import { leaderboardRepository } from "@/lib/ranking";
+import { leaderboardRepository } from "@/domain/ranking";
 import { useAuthSession } from "@/stores/auth-session";
 
 const PAGE_SIZE = 10;

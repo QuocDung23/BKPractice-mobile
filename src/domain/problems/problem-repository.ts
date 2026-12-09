@@ -3,7 +3,7 @@ import type {
   ProblemRepository,
   PublishedProblem,
   PublishedProblemDetail,
-} from "@/domain/problems";
+} from "./problem";
 import {
   fetchLearning,
   readBoolean,

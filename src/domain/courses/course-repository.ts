@@ -6,7 +6,7 @@ import type {
   CourseRepository,
   PublishedCourse,
   PublishedCourseDetail,
-} from "@/domain/courses";
+} from "./published-course";
 import {
   fetchLearning,
   readCount,

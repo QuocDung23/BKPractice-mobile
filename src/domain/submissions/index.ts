@@ -17,3 +17,4 @@ export {
   isSubmissionPublicId,
   readProblemDifficulty,
 } from "./submission-detail";
+export { submissionRepository } from "./submission-repository";

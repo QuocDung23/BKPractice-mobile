@@ -5,7 +5,7 @@ import { useCallback } from "react";
 import { AuthFailure } from "@/domain/auth";
 import type { CourseProgress } from "@/domain/courses";
 import type { LearningRequestResult } from "@/domain/learning";
-import { courseRepository } from "@/lib/courses";
+import { courseRepository } from "@/domain/courses";
 import { useAuthSession } from "@/stores/auth-session";
 
 export type CourseActivity = {

@@ -5,16 +5,14 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   AuthFailure,
+  createMicrosoftPkce,
   signInWithMicrosoft,
   startMicrosoftSignIn,
-} from "@/domain/auth";
-import {
   authRepository,
   mobileAuthRedirectUrl,
   sessionStore,
   scopeSessionStore,
-} from "@/lib/auth";
-import { createMicrosoftPkce } from "@/lib/auth/microsoft-pkce";
+} from "@/domain/auth";
 import { useAuthSession } from "@/stores/auth-session";
 
 type QueryParams = Record<string, string | string[] | undefined>;

@@ -1,4 +1,5 @@
-import { AuthFailure, type SessionStore } from "@/domain/auth";
+import type { SessionStore } from "./repositories";
+import { AuthFailure } from "./types";
 
 let pendingStorage: Promise<unknown> = Promise.resolve();
 

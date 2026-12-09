@@ -6,7 +6,7 @@ import { AuthFailure } from "@/domain/auth";
 import type { PublishedCourse, PublishedCourseDetail } from "@/domain/courses";
 import type { LearningPage, LearningRequestResult } from "@/domain/learning";
 import { describeLearningFailure, useLearningRequest } from "@/hooks/learning";
-import { courseRepository } from "@/lib/courses";
+import { courseRepository } from "@/domain/courses";
 import { useAuthSession } from "@/stores/auth-session";
 
 function getCourseListOptions(userId: string | undefined, token: string | undefined, page: number, query: string) {

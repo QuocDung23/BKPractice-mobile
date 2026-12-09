@@ -1,4 +1,4 @@
-import { AuthFailure } from "@/domain/auth";
+import { AuthFailure } from "@/domain/auth/types";
 import type { LearningPage } from "@/domain/learning";
 import { requestJson, type ApiRequest } from "@/lib/http";
 

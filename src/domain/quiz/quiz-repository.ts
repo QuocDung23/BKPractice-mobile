@@ -12,7 +12,7 @@ import type {
   QuizProgress,
   QuizProgressAttempt,
   QuizRepository,
-} from "@/domain/quiz";
+} from "./quiz";
 import {
   fetchLearning,
   readBoolean,

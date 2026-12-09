@@ -6,8 +6,8 @@ import type {
   SubmissionError,
   SubmissionKind,
   SubmissionStatus,
-} from "@/domain/submissions";
-import { isSubmissionPublicId } from "@/domain/submissions";
+} from "./submission-detail";
+import { isSubmissionPublicId } from "./submission-detail";
 import {
   fetchLearning,
   readCount,

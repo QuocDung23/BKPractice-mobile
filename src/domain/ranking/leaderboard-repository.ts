@@ -3,7 +3,7 @@ import type {
   LeaderboardPage,
   LeaderboardPeriod,
   LeaderboardRepository,
-} from "@/domain/ranking";
+} from "./leaderboard";
 import {
   fetchLearning,
   readCount,

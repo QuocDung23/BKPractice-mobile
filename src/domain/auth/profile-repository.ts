@@ -2,8 +2,8 @@ import {
   AuthFailure,
   type AvatarUploadIntent,
   type Profile,
-  type ProfileRepository,
-} from "@/domain/auth";
+} from "./types";
+import type { ProfileRepository } from "./repositories";
 
 import { requestJson } from "@/lib/http";
 

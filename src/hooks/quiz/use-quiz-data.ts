@@ -12,7 +12,7 @@ import type {
   QuizProgressCollection,
 } from "@/domain/quiz";
 import { useLearningRequest } from "@/hooks/learning";
-import { quizRepository } from "@/lib/quiz";
+import { quizRepository } from "@/domain/quiz";
 import { useAuthSession } from "@/stores/auth-session";
 
 async function loadQuizProgress(

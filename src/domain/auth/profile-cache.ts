@@ -1,4 +1,4 @@
-import type { Profile } from "@/domain/auth";
+import type { Profile } from "./types";
 
 const profiles = new Map<string, Profile>();
 

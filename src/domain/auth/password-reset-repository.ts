@@ -1,4 +1,5 @@
-import type { PasswordResetRepository, PasswordResetTicket } from "@/domain/auth";
+import type { PasswordResetRepository } from "./repositories";
+import type { PasswordResetTicket } from "./types";
 
 import { requestJson } from "@/lib/http";
 

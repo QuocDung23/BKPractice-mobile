@@ -2,10 +2,10 @@ import {
   AuthFailure,
   type AccountStatus,
   type AuthRefresh,
-  type AuthRepository,
   type AuthTokens,
   type AuthUser,
-} from "@/domain/auth";
+} from "./types";
+import type { AuthRepository } from "./repositories";
 
 import { requestJson, requestRedirectLocation } from "@/lib/http";
 
