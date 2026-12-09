@@ -1,4 +1,4 @@
-import { AuthFailure, type AuthFailureCode } from "@/domain/auth";
+import { AuthFailure, type AuthFailureCode } from "@/domain/auth/types";
 
 const failureByStatus: Record<number, { code: AuthFailureCode; message: string }> = {
   403: { code: "forbidden", message: "You do not have access to this action." },

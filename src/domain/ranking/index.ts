@@ -4,3 +4,4 @@ export type {
   LeaderboardPeriod,
   LeaderboardRepository,
 } from "./leaderboard";
+export { leaderboardRepository } from "./leaderboard-repository";

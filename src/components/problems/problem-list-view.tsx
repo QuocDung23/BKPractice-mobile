@@ -1,12 +1,14 @@
 import { Redirect, router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState, type ReactElement } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { LearningPagination, LearningStatus } from "@/components/ui";
+import { FilterControl, LearningPagination, LearningStatus } from "@/components/ui";
 import type { ProblemFilter } from "@/domain/problems";
 import { usePublishedProblems } from "@/hooks/problems";
+import { useFilterTransition } from "@/hooks/use-filter-transition";
 import { useAuthSession } from "@/stores/auth-session";
 import { Brands } from "@/lib/themes";
 
@@ -18,6 +20,11 @@ export function ProblemListView(): ReactElement {
   const [selection, setSelection] = useState({ page: 1, filter: "All" as ProblemFilter });
   const { status: sessionStatus } = useAuthSession();
   const request = usePublishedProblems(selection.page, selection.filter);
+
+  const resultsStyle = useFilterTransition(
+    selection.filter,
+    request.state.status === "success",
+  );
 
   if (sessionStatus === "signedOut") return <Redirect href="/sign-in" />;
 
@@ -62,29 +69,18 @@ export function ProblemListView(): ReactElement {
             />
           </Pressable>
         </View>
-        <View className="flex-row px-5 gap-2">
-          {FILTERS.map((filter) => {
-            const selected = selection.filter === filter;
-            return (
-              <Pressable
-                key={filter}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => setSelection({ page: 1, filter })}
-                className={`min-h-11 px-[13px] rounded-[22px] items-center justify-center ${selected ? "bg-primary" : "bg-resultRowBackground"}`}
-              >
-                <Text
-                  className={`font-brand-regular text-[12px] ${selected ? "text-surface" : "text-textSecondary"}`}
-                >
-                  {filter}
-                </Text>
-              </Pressable>
-            );
-          })}
+        <View className="px-5">
+          <FilterControl
+            options={FILTERS}
+            value={selection.filter}
+            onChange={(filter) => setSelection({ page: 1, filter })}
+            variant="pill"
+          />
         </View>
       </View>
 
-      <ScrollView
+      <Animated.ScrollView
+        style={resultsStyle}
         className="flex-1 bg-background"
         contentContainerClassName="grow px-5 pt-4 pb-7 gap-[10px]"
       >
@@ -119,7 +115,7 @@ export function ProblemListView(): ReactElement {
             centered
           />
         )}
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeAreaView>
   );
 }

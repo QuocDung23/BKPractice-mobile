@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { AuthFailure, loadMyProfile, type Profile } from "@/domain/auth";
-import { profileRepository } from "@/lib/auth";
-import { readCachedProfile, writeCachedProfile } from "@/lib/profile";
+import {
+  AuthFailure,
+  loadMyProfile,
+  type Profile,
+  profileRepository,
+  readCachedProfile,
+  writeCachedProfile,
+} from "@/domain/auth";
 import { useAuthSession } from "@/stores/auth-session";
 
 type ProfileState = {

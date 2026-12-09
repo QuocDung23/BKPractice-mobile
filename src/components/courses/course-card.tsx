@@ -60,7 +60,7 @@ export function CourseCard({
       onPress={() =>
         router.push({ pathname: "/course-detail", params: { id: course.id } })
       }
-      className="gap-[13px] rounded-[40px] border border-border bg-surface px-4 py-6 active:opacity-[0.82]"
+      className="border border-border bg-surface gap-[13px] rounded-[40px] px-4 py-6 active:opacity-[0.82]"
     >
       <View className="flex-row items-start gap-3">
         <View
@@ -70,7 +70,7 @@ export function CourseCard({
           <SymbolView name={visual.symbol} size={23} tintColor={visual.tint} />
         </View>
         <View className="min-w-0 flex-1 gap-1">
-          <View className="min-h-[22px] flex-row items-center">
+          <View className="min-h-[24px] flex-row items-center">
             {progress === undefined ? (
               <View className="h-5 w-[76px] rounded-[8px] bg-progressTrack" />
             ) : (
@@ -94,23 +94,25 @@ export function CourseCard({
           </Text>
         </View>
       </View>
-      {progressPercent !== null ? (
-        <View className="flex-row items-center gap-[10px]">
-          <View className="h-[5px] flex-1 overflow-hidden rounded-full bg-progressTrack">
-            <View
-              className={`h-full rounded-full ${status === "Completed" ? "bg-success" : "bg-primary"}`}
-              style={{ width: `${progressPercent}%` }}
-            />
-          </View>
-          <Text className="text-textSecondary font-brand-monoMedium text-[11px]">
-            {progressPercent}%
+      <View className="min-h-[18px] flex-row items-center gap-[10px]">
+        {progressPercent !== null ? (
+          <>
+            <View className="h-[5px] flex-1 overflow-hidden rounded-full bg-progressTrack">
+              <View
+                className={`h-full rounded-full ${status === "Completed" ? "bg-success" : "bg-primary"}`}
+                style={{ width: `${progressPercent}%` }}
+              />
+            </View>
+            <Text className="text-textSecondary font-brand-monoMedium text-[11px] leading-[16px]">
+              {progressPercent}%
+            </Text>
+          </>
+        ) : (
+          <Text className="text-textMuted font-brand-light text-[11px] leading-[16px]">
+            {progressLabel}
           </Text>
-        </View>
-      ) : (
-        <Text className="text-textMuted font-brand-light text-[11px]">
-          {progressLabel}
-        </Text>
-      )}
+        )}
+      </View>
     </Pressable>
   );
 }

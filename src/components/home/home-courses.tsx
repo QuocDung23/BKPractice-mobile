@@ -3,12 +3,13 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { FeedbackBanner, LearningStatus } from "@/components/ui";
-import { usePrioritizedCourses } from "@/hooks/courses";
+import { usePrefetchPublishedCourses, usePrioritizedCourses } from "@/hooks/courses";
 
 import { getCourseIllustration } from "./constants";
 import { HomeCourseCard } from "./home-course-card";
 
 export function HomeCourses(): ReactElement {
+  const prefetchCourses = usePrefetchPublishedCourses();
   const courseRequest = usePrioritizedCourses();
 
   return (
@@ -19,6 +20,7 @@ export function HomeCourses(): ReactElement {
         </Text>
         <Pressable
           accessibilityRole="link"
+          onPressIn={prefetchCourses}
           onPress={() => router.navigate("/courses")}
           hitSlop={10}
           className="min-h-11 justify-center"
@@ -29,29 +31,22 @@ export function HomeCourses(): ReactElement {
         </Pressable>
       </View>
       {courseRequest.state.status === "success" &&
-      (courseRequest.state.data.isLoadingProgress ||
-        courseRequest.state.data.hasUnavailableProgress) ? (
+        courseRequest.state.data.hasUnavailableProgress ? (
         <View className="gap-1">
           <FeedbackBanner
             tone="notice"
-            message={
-              courseRequest.state.data.hasUnavailableProgress
-                ? "Some course activity could not be loaded. Course order may be incomplete."
-                : "Checking course activity…"
-            }
+            message="Some course activity could not be loaded. Course order may be incomplete."
           />
-          {courseRequest.state.data.hasUnavailableProgress ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={courseRequest.retry}
-              hitSlop={8}
-              className="self-start min-h-11 justify-center px-3"
-            >
-              <Text className="text-primary font-brand-medium text-[13px]">
-                Retry course activity
-              </Text>
-            </Pressable>
-          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={courseRequest.retry}
+            hitSlop={8}
+            className="self-start min-h-11 justify-center px-3"
+          >
+            <Text className="text-primary font-brand-medium text-[13px]">
+              Retry course activity
+            </Text>
+          </Pressable>
         </View>
       ) : null}
       <View className="flex-row flex-wrap justify-between gap-y-[14px]">
@@ -78,7 +73,7 @@ export function HomeCourses(): ReactElement {
             })
           )
         ) : (
-          <View className="w-full">
+          <View className={courseRequest.state.status === "loading" ? "w-full min-h-[378px] justify-center" : "w-full"}>
             <LearningStatus
               state={courseRequest.state}
               retry={courseRequest.retry}

@@ -5,7 +5,7 @@ import type {
   PublishedProblemDetail,
 } from '@/domain/problems';
 import { useLearningRequest } from '@/hooks/learning';
-import { problemRepository } from '@/lib/problems';
+import { problemRepository } from '@/domain/problems';
 
 export function usePublishedProblems(
   page: number,

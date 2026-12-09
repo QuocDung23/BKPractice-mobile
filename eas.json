@@ -12,7 +12,8 @@
     "preview": {
       "distribution": "store",
       "autoIncrement": true,
-      "channel": "preview"
+      "channel": "preview",
+      "environment": "preview"
     },
     "production": {
       "autoIncrement": true,
@@ -24,3 +25,4 @@
     "preview": {}
   }
 }
+

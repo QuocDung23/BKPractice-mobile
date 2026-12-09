@@ -3,7 +3,7 @@ import { SymbolView } from "expo-symbols";
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { FeedbackBanner, LearningStatus } from "@/components/ui";
+import { DetailHeader, FeedbackBanner, LearningStatus } from "@/components/ui";
 import type { PublishedCourseDetail } from "@/domain/courses";
 import type { LearningRequestResult } from "@/domain/learning";
 import type { CourseActivity } from "@/hooks/courses";
@@ -31,23 +31,14 @@ export function CourseDetailHeader({
       : null;
   return (
     <View className="gap-2 bg-background px-5 pt-1 pb-4 rounded-xl">
-      <View className="min-h-11 flex-row items-center">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() =>
+      <View className="-mx-5">
+        <DetailHeader
+          title={course?.title ?? "Course"}
+          backLabel="Go back"
+          onBack={() =>
             router.canGoBack() ? router.back() : router.replace("/courses")
           }
-          className="min-h-11 min-w-5 justify-center"
-        >
-          <Text className="text-primary text-[24px]">‹</Text>
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          className="min-w-0 flex-1 text-text font-brand-regular text-[24px]"
-        >
-          {course?.title ?? "Course"}
-        </Text>
+        />
       </View>
 
       {course?.description ? (

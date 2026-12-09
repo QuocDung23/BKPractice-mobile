@@ -1,7 +1,13 @@
 import { useEffect } from "react";
 
-import { AuthFailure, refreshSession, restoreSession } from "@/domain/auth";
-import { authRepository, scopeSessionStore, sessionStore } from "@/lib/auth";
+import {
+  AuthFailure,
+  refreshSession,
+  restoreSession,
+  authRepository,
+  scopeSessionStore,
+  sessionStore,
+} from "@/domain/auth";
 import { setTokenRefresher } from "@/lib/http";
 import { useAuthSession } from "@/stores/auth-session";
 

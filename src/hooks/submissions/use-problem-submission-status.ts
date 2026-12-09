@@ -4,7 +4,7 @@ import { AuthFailure } from "@/domain/auth";
 import type { LearningRequestResult } from "@/domain/learning";
 import type { ProblemSubmissionStatus } from "@/domain/submissions";
 import { useLearningRequest } from "@/hooks/learning";
-import { submissionRepository } from "@/lib/submissions";
+import { submissionRepository } from "@/domain/submissions";
 
 export function useProblemSubmissionStatus(
   problemId: string | undefined,

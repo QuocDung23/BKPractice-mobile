@@ -5,12 +5,16 @@ import { AppState } from "react-native";
 import type { HomeActivity } from "@/domain/home";
 import type { LearningRequestResult } from "@/domain/learning";
 import { useLearningRequest } from "@/hooks/learning";
-import { homeActivityRepository } from "@/lib/home";
+import { homeActivityRepository } from "@/domain/home";
 import { useAuthSession } from "@/stores/auth-session";
 
 export function useHomeActivity(): LearningRequestResult<HomeActivity> {
   const { session } = useAuthSession();
-  const request = useLearningRequest(session?.tokens.accessToken, homeActivityRepository.get);
+  const request = useLearningRequest(
+    session?.tokens.accessToken,
+    homeActivityRepository.get,
+    { keepDataOnRefresh: true },
+  );
   const focusedBefore = useRef(false);
   const { retry } = request;
 
