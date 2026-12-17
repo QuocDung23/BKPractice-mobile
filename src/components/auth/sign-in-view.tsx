@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { BrandMark, InputField, MascotPlaceholder } from "@/components/ui";
+import { BrandMark, ByteyMascot, InputField } from "@/components/ui";
 import { useMicrosoftSignIn, useSignIn } from "@/hooks/auth";
 import { Brands } from "@/lib/themes";
 import { useAuthSession } from "@/stores/auth-session";
@@ -65,12 +65,9 @@ export function SignInView(): ReactElement {
                 Bytey missed you.
               </Text>
             </View>
-            <MascotPlaceholder
-              title="BYTEY"
-              description="peeking"
-              width={74}
-              height={90}
-              compact
+            <ByteyMascot
+              pose="signIn"
+              style={{ width: 104, height: 103 }}
             />
           </View>
 

@@ -7,7 +7,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import { LearningStatus } from "@/components/ui";
+import { DetailHeader, LearningStatus } from "@/components/ui";
 import { usePublishedProblem } from "@/hooks/problems";
 import { useProblemSubmissionStatus } from "@/hooks/submissions";
 import { Brands } from "@/lib/themes";
@@ -33,26 +33,12 @@ export function ProblemDetailView({
   if (state.status !== "success") {
     return (
       <SafeAreaView className="flex-1 bg-surface">
-        <View className="min-h-[57px] flex-row items-center px-2 border-b-[1px] border-b-progressTrack bg-background">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back to problems"
-            onPress={() => router.back()}
-            className="w-11 h-11 items-center justify-center"
-          >
-            <SymbolView
-              name={{
-                ios: "arrow.left",
-                android: "arrow_back",
-                web: "arrow_back",
-              }}
-              size={21}
-              tintColor={Brands.colors.text}
-            />
-          </Pressable>
-          <Text className="flex-1 text-text font-brand-regular text-[15px]">
-            Problem
-          </Text>
+        <View className="border-b border-progressTrack">
+          <DetailHeader
+            title="Problem"
+            onBack={() => router.back()}
+            backLabel="Back to problems"
+          />
         </View>
         <View className="flex-1 bg-background px-5">
           <LearningStatus
@@ -104,45 +90,31 @@ export function ProblemDetailView({
       edges={["top", "left", "right"]}
       className="flex-1 bg-background"
     >
-      <View className="min-h-[57px] flex-row items-center px-2  bg-background">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back to problems"
-          onPress={() => router.back()}
-          className="w-11 h-11 items-center justify-center"
-        >
-          <SymbolView
-            name={{
-              ios: "arrow.left",
-              android: "arrow_back",
-              web: "arrow_back",
-            }}
-            size={21}
-            tintColor={Brands.colors.text}
-          />
-        </Pressable>
-        <Text className="flex-1 text-text font-brand-regular text-[23px] tracking-[-0.5px] mt-[3px]">
-          {problem.title}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Submission history"
-          accessibilityHint="Submission history is not available yet."
-          accessibilityState={{ disabled: true }}
-          disabled
-          className="w-11 h-11 items-center justify-center opacity-[0.65]"
-        >
-          <SymbolView
-            name={{
-              ios: "clock.arrow.circlepath",
-              android: "history",
-              web: "history",
-            }}
-            size={20}
-            tintColor={Brands.colors.text}
-          />
-        </Pressable>
-      </View>
+      <DetailHeader
+        title={problem.title}
+        onBack={() => router.back()}
+        backLabel="Back to problems"
+        trailingAction={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Submission history"
+            accessibilityHint="Submission history is not available yet."
+            accessibilityState={{ disabled: true }}
+            disabled
+            className="w-11 h-11 items-center justify-center opacity-[0.65]"
+          >
+            <SymbolView
+              name={{
+                ios: "clock.arrow.circlepath",
+                android: "history",
+                web: "history",
+              }}
+              size={20}
+              tintColor={Brands.colors.text}
+            />
+          </Pressable>
+        }
+      />
 
       <ScrollView
         className="flex-1 bg-background pt-3"

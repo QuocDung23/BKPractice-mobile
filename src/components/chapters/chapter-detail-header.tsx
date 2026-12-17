@@ -1,27 +1,21 @@
 import { SymbolView } from "expo-symbols";
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
-import Animated, {
-  FadeInLeft,
-  FadeInRight,
-  FadeOutLeft,
-  FadeOutRight,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
+import { DetailHeader, FilterControl } from "@/components/ui";
 import type { CourseChapter } from "@/domain/courses";
 import { Brands } from "@/lib/themes";
+import type { ChapterActivityFilter, ChapterActivityTab } from "@/stores/learning-filters";
 import {
   ACTIVITY_FILTERS,
+  ACTIVITY_TAB_LABELS,
   ACTIVITY_TABS,
-  type ChapterActivityFilter,
+  ACTIVITY_TABS_ENTERING,
+  ACTIVITY_TABS_EXITING,
+  FILTERS_ENTERING,
+  FILTERS_EXITING,
 } from "./constant";
-
-export type ChapterActivityTab = "problems" | "quizzes";
-
-const FILTERS_ENTERING = FadeInRight.duration(180);
-const FILTERS_EXITING = FadeOutLeft.duration(160);
-const ACTIVITY_TABS_ENTERING = FadeInLeft.duration(180);
-const ACTIVITY_TABS_EXITING = FadeOutRight.duration(160);
 
 type ChapterDetailHeaderProps = {
   chapter: CourseChapter;
@@ -48,30 +42,12 @@ export function ChapterDetailHeader({
 }: ChapterDetailHeaderProps): ReactElement {
   return (
     <View className="gap-3 bg-background px-5 pt-1 pb-4">
-      <View className="min-h-11 flex-row items-center gap-1">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back to course chapters"
-          onPress={onBack}
-          className="min-h-11 min-w-6 justify-center"
-        >
-          <SymbolView
-            name={{
-              ios: "chevron.left",
-              android: "arrow_back",
-              web: "arrow_back",
-            }}
-            size={19}
-            tintColor={Brands.colors.primary}
-          />
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          numberOfLines={1}
-          className="min-w-0 flex-1 text-text font-brand-regular text-[23px]"
-        >
-          {chapter.title}
-        </Text>
+      <View className="-mx-5">
+        <DetailHeader
+          title={chapter.title}
+          onBack={onBack}
+          backLabel="Go back to course chapters"
+        />
       </View>
 
       <View className="gap-1">
@@ -127,32 +103,12 @@ export function ChapterDetailHeader({
             exiting={FILTERS_EXITING}
             className="min-w-0 flex-1"
           >
-            <View className="flex-row flex-wrap items-center gap-1.5">
-              {ACTIVITY_FILTERS.map((option) => {
-                const selected = filter === option;
-                return (
-                  <Pressable
-                    key={option}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => onFilterChange(option)}
-                    className={`min-h-9 items-center justify-center rounded-xl border px-2.5 ${
-                      selected
-                        ? "border-primary bg-primary"
-                        : "border-border bg-surface"
-                    }`}
-                  >
-                    <Text
-                      className={`font-brand-medium text-[9px] ${
-                        selected ? "text-surface" : "text-textSecondary"
-                      }`}
-                    >
-                      {option}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <FilterControl
+              variant="compact"
+              options={ACTIVITY_FILTERS}
+              value={filter}
+              onChange={onFilterChange}
+            />
           </Animated.View>
         ) : (
           <Animated.View
@@ -161,32 +117,12 @@ export function ChapterDetailHeader({
             exiting={ACTIVITY_TABS_EXITING}
             className="min-w-0 flex-1"
           >
-            <View className="flex-row items-center gap-2">
-              {ACTIVITY_TABS.map((tab) => {
-                const selected = activeTab === tab.id;
-                return (
-                  <Pressable
-                    key={tab.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => onTabChange(tab.id)}
-                    className={`min-h-10 items-center justify-center rounded-2xl border px-[14px] ${
-                      selected
-                        ? "border-primary bg-primary"
-                        : "border-border bg-resultRowBackground"
-                    }`}
-                  >
-                    <Text
-                      className={`font-brand-medium text-[11px] ${
-                        selected ? "text-surface" : "text-textSecondary"
-                      }`}
-                    >
-                      {tab.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <FilterControl
+              options={ACTIVITY_TABS}
+              labels={ACTIVITY_TAB_LABELS}
+              value={activeTab}
+              onChange={onTabChange}
+            />
           </Animated.View>
         )}
         <Pressable

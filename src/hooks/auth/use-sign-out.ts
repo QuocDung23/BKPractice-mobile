@@ -1,8 +1,13 @@
 import { router } from "expo-router";
 import { useState } from "react";
 
-import { AuthFailure, signOut } from "@/domain/auth";
-import { authRepository, scopeSessionStore, sessionStore } from "@/lib/auth";
+import {
+  AuthFailure,
+  signOut,
+  authRepository,
+  scopeSessionStore,
+  sessionStore,
+} from "@/domain/auth";
 import { useAuthSession } from "@/stores/auth-session";
 
 type SignOutState = {

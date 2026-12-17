@@ -36,3 +36,11 @@ export {
   verifyPasswordResetOtp,
 } from "./use-cases";
 export type { AuthDeps } from "./use-cases";
+export { httpAuthRepository as authRepository } from "./auth-repository";
+export { mobileAuthRedirectUrl } from "./config";
+export { createMicrosoftPkce } from "./microsoft-pkce";
+export { httpPasswordResetRepository as passwordResetRepository } from "./password-reset-repository";
+export { readCachedProfile, writeCachedProfile } from "./profile-cache";
+export { httpProfileRepository as profileRepository } from "./profile-repository";
+export { scopeSessionStore } from "./scoped-session-store";
+export { secureSessionStore as sessionStore } from "./secure-session-store";

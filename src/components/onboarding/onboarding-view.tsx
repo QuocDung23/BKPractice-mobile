@@ -4,7 +4,7 @@ import { useState, type ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { MascotPlaceholder } from "@/components/ui";
+import { ByteyMascot } from "@/components/ui";
 import { Brands } from "@/lib/themes";
 
 const slides = [
@@ -12,8 +12,9 @@ const slides = [
     title: "Learn step by step.",
     description:
       "Follow the course path your lecturer assigns. Short lessons, worked examples, then practice — in that order.",
-    artTitle: "BYTEY · LEARN",
-    artDescription: "Bytey reading a book with lesson cards",
+    pose: "learn",
+    artAspect: 277 / 241,
+    artHeight: 0.65,
     background: Brands.colors.learn,
     decoration: "{ }",
     decorationColor: Brands.colors.primary,
@@ -23,8 +24,9 @@ const slides = [
     title: "Practice with confidence.",
     description:
       "Read problems and check your results on mobile. Tap Open on Web to write, run, and submit code in the full editor.",
-    artTitle: "CODE CHALLENGE",
-    artDescription: "Bytey at a terminal, tests passing",
+    pose: "practice",
+    artAspect: 333 / 241,
+    artHeight: 0.62,
     background: Brands.colors.practice,
     decoration: "</>",
     decorationColor: Brands.colors.homeBlueText,
@@ -34,8 +36,9 @@ const slides = [
     title: "Watch your skills grow.",
     description:
       "Streaks, badges, and a weekly progress ring so you always know where you stand in the class.",
-    artTitle: "BYTEY · GROW",
-    artDescription: "Trophy, rising chart, badge shelf",
+    pose: "grow",
+    artAspect: 421 / 414,
+    artHeight: 0.73,
     background: Brands.colors.grow,
     decoration: "✦",
     decorationColor: Brands.colors.growText,
@@ -45,8 +48,10 @@ const slides = [
 
 export function OnboardingView(): ReactElement {
   const [step, setStep] = useState(0);
+  const [artPanel, setArtPanel] = useState({ width: 0, height: 0 });
   const slide = slides[step];
   const isLastStep = step === slides.length - 1;
+  const artWidth = Math.min(artPanel.width, artPanel.height * slide.artHeight * slide.artAspect);
 
   function goForward(): void {
     if (isLastStep) router.replace("/sign-in");
@@ -74,6 +79,7 @@ export function OnboardingView(): ReactElement {
         <View
           className="flex-1 min-h-[245px] max-h-[490px] items-center justify-center rounded-[42px] overflow-hidden"
           style={{ backgroundColor: slide.background }}
+          onLayout={({ nativeEvent: { layout } }) => setArtPanel(layout)}
         >
           <Text
             className="absolute opacity-[0.32] font-brand-mono text-[18px] left-[25px] top-5"
@@ -81,11 +87,9 @@ export function OnboardingView(): ReactElement {
           >
             {slide.decoration}
           </Text>
-          <MascotPlaceholder
-            title={slide.artTitle}
-            description={slide.artDescription}
-            width={200}
-            height={200}
+          <ByteyMascot
+            pose={slide.pose}
+            style={{ width: artWidth, height: artWidth / slide.artAspect }}
           />
           <Text
             className="absolute opacity-[0.32] font-brand-mono text-[15px] right-[25px] bottom-[18px]"

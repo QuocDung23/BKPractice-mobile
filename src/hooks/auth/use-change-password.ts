@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { AuthFailure, changeMyPassword } from "@/domain/auth";
-import { authRepository } from "@/lib/auth";
+import {
+  AuthFailure,
+  changeMyPassword,
+  authRepository,
+} from "@/domain/auth";
 import { useAuthSession } from "@/stores/auth-session";
 
 const MIN_PASSWORD_LENGTH = 8;

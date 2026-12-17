@@ -5,8 +5,10 @@ import {
   resetPassword,
   sendPasswordResetOtp,
   verifyPasswordResetOtp,
+  passwordResetRepository,
+  scopeSessionStore,
+  sessionStore,
 } from "@/domain/auth";
-import { passwordResetRepository, scopeSessionStore, sessionStore } from "@/lib/auth";
 import { useAuthSession } from "@/stores/auth-session";
 
 export type PasswordResetStep = "email" | "otp" | "password" | "done";

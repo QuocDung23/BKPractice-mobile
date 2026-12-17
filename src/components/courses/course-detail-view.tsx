@@ -1,4 +1,5 @@
-import { useState, type ReactElement } from "react";
+import { router } from "expo-router";
+import type { ReactElement } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -10,31 +11,18 @@ import { useCourseActivity, usePublishedCourse } from "@/hooks/courses";
 
 import { CourseDetailHeader } from "./course-detail-header";
 
-type CourseDetailViewProps = { id: string };
+type CourseDetailViewProps = { id: string; chapterId?: string };
 
-export function CourseDetailView({ id }: CourseDetailViewProps): ReactElement {
-  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(
-    null,
-  );
+export function CourseDetailView({
+  id,
+  chapterId,
+}: CourseDetailViewProps): ReactElement {
   const courseRequest = usePublishedCourse(id);
   const course =
     courseRequest.state.status === "success" ? courseRequest.state.data : null;
-  const activityCourses = course
-    ? [
-        {
-          id: course.id,
-          slug: course.slug,
-          title: course.title,
-          chapterCount: course.chapters.length,
-        },
-      ]
-    : [];
-  const progressRequest = useCourseActivity(
-    activityCourses,
-    activityCourses.length > 0,
-  );
+  const progressRequest = useCourseActivity(course ? [course.id] : []);
   const selectedChapter = course?.chapters.find(
-    (chapter) => chapter.id === selectedChapterId,
+    (chapter) => chapter.id === chapterId,
   );
   const loadedActivityProgress =
     course && progressRequest.state.status === "success"
@@ -57,7 +45,11 @@ export function CourseDetailView({ id }: CourseDetailViewProps): ReactElement {
         courseTitle={course.title}
         activityProgress={activityProgress}
         retryActivityProgress={progressRequest.retry}
-        onBack={() => setSelectedChapterId(null)}
+        onBack={() =>
+          router.canGoBack()
+            ? router.back()
+            : router.replace({ pathname: "/course-detail", params: { id } })
+        }
       />
     );
   }
@@ -75,7 +67,12 @@ export function CourseDetailView({ id }: CourseDetailViewProps): ReactElement {
           >
             <CourseChaptersView
               chapters={course.chapters}
-              onSelectChapter={setSelectedChapterId}
+              onSelectChapter={(selectedChapterId) =>
+                router.push({
+                  pathname: "/course-detail",
+                  params: { id, chapterId: selectedChapterId },
+                })
+              }
             />
           </ScrollView>
         ) : (

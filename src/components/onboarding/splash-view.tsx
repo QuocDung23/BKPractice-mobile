@@ -3,7 +3,7 @@ import { useEffect, type ReactElement } from "react";
 import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { BrandMark, MascotPlaceholder } from "@/components/ui";
+import { BrandMark, ByteyMascot } from "@/components/ui";
 import { useAuthSession } from "@/stores/auth-session";
 
 export function SplashView(): ReactElement {
@@ -45,11 +45,9 @@ export function SplashView(): ReactElement {
       </Text>
 
       <View className="flex-1 items-center justify-center pb-[35px]">
-        <MascotPlaceholder
-          title="BYTEY"
-          description="waving mascot art"
-          width={130}
-          height={130}
+        <ByteyMascot
+          pose="splash"
+          style={{ width: "80%", maxWidth: 322, aspectRatio: 482 / 362 }}
         />
         <View className="flex-row items-center gap-[10px] mt-7">
           <BrandMark size={38} />

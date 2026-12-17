@@ -20,3 +20,4 @@ export type {
   QuizTab,
   PublishedQuiz,
 } from './quiz';
+export { quizRepository } from './quiz-repository';

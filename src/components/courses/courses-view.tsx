@@ -1,39 +1,48 @@
 import { SymbolView } from "expo-symbols";
 import { useState, type ReactElement } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
+import Animated from "react-native-reanimated";
 
 import { PrimaryTabScreen, useBottomNavigationPadding } from "@/components/navigation";
 import {
   FeedbackBanner,
+  FilterControl,
   LearningPagination,
   LearningStatus,
 } from "@/components/ui";
 import { getCourseActivityStatus } from "@/domain/courses";
 import { useCourseActivity, usePublishedCourses } from "@/hooks/courses";
+import { useFilterTransition } from "@/hooks/use-filter-transition";
 import { Brands } from "@/lib/themes";
+import { useLearningFilters } from "@/stores/learning-filters";
 
 import { COURSE_FILTERS } from "./constant";
 import { CourseCard } from "./course-card";
 
-type CourseFilter = (typeof COURSE_FILTERS)[number];
-
 export function CoursesView(): ReactElement {
   const bottomPadding = useBottomNavigationPadding();
   const [search, setSearch] = useState({ page: 1, query: "" });
-  const [activeFilter, setActiveFilter] = useState<CourseFilter>("All");
+  const activeFilter = useLearningFilters((state) => state.courseFilter);
+  const setCourseFilter = useLearningFilters((state) => state.setCourseFilter);
   const { state, retry } = usePublishedCourses(
     search.page,
     search.query.trim(),
   );
   const courseItems = state.status === "success" ? state.data.items : [];
-  const activityRequest = useCourseActivity(
-    courseItems,
-    courseItems.length > 0,
-  );
+  const activityRequest = useCourseActivity(courseItems.map(({ id }) => id));
   const activity =
     activityRequest.state.status === "success"
       ? activityRequest.state.data
       : null;
+  const waitingForFilteredActivity =
+    state.status === "success" &&
+    activeFilter !== "All" &&
+    courseItems.length > 0 &&
+    activityRequest.state.status !== "success";
+  const resultsStyle = useFilterTransition(
+    activeFilter,
+    state.status === "success" && !waitingForFilteredActivity,
+  );
   const visibleCourses =
     activeFilter === "All"
       ? courseItems
@@ -72,114 +81,97 @@ export function CoursesView(): ReactElement {
             className="h-full min-w-0 flex-1 text-text font-brand-regular"
           />
         </View>
-        <View className="flex-row items-center gap-2">
-          {COURSE_FILTERS.map((filter) => {
-            const selected = activeFilter === filter;
-            return (
-              <Pressable
-                key={filter}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => {
-                  setActiveFilter(filter);
-                  setSearch((current) => ({ ...current, page: 1 }));
-                }}
-                className={`min-h-10 items-center justify-center rounded-2xl border px-[14px] ${selected ? "border-primary bg-primary" : "border-border bg-resultRowBackground"}`}
-              >
-                <Text
-                  numberOfLines={1}
-                  className={`font-brand-medium text-[11px] ${selected ? "text-surface" : "text-textSecondary"}`}
-                >
-                  {filter}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <FilterControl
+          options={COURSE_FILTERS}
+          value={activeFilter}
+          onChange={(filter) => {
+            setCourseFilter(filter);
+            setSearch((current) => ({ ...current, page: 1 }));
+          }}
+        />
       </View>
 
-      <ScrollView
+      <Animated.FlatList
+        style={resultsStyle}
         className="flex-1 bg-background"
-        contentContainerClassName="grow px-5 pt-4 gap-3"
-        contentContainerStyle={{ paddingBottom: bottomPadding }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: 20,
+          paddingTop: 16,
+          paddingBottom: bottomPadding,
+          gap: 12,
+        }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="none"
-      >
-        {state.status === "success" ? (
-          <>
-            {activeFilter !== "All" &&
-            courseItems.length > 0 &&
-            activityRequest.state.status !== "success" ? (
-              <LearningStatus
-                state={activityRequest.state}
-                retry={activityRequest.retry}
-                empty="Loading course activity."
-                centered
+        data={waitingForFilteredActivity ? [] : visibleCourses}
+        keyExtractor={(course) => course.id}
+        renderItem={({ item: course }) => (
+          <CourseCard
+            course={course}
+            progress={
+              activityRequest.state.status === "loading"
+                ? undefined
+                : (activity?.progressByCourseId.get(course.id) ?? null)
+            }
+          />
+        )}
+        ListHeaderComponent={
+          state.status === "success" &&
+          !waitingForFilteredActivity &&
+          (activity?.hasUnavailableProgress ||
+            activityRequest.state.status === "error") ? (
+            <View className="gap-1">
+              <FeedbackBanner
+                tone="notice"
+                message="Some course activity could not be loaded, so progress and filtered results may be incomplete."
               />
-            ) : (
-              <>
-                {activity?.hasUnavailableProgress ||
-                activityRequest.state.status === "error" ? (
-                  <View className="gap-1">
-                    <FeedbackBanner
-                      tone="notice"
-                      message="Some course activity could not be loaded, so progress and filtered results may be incomplete."
-                    />
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={activityRequest.retry}
-                      hitSlop={8}
-                      className="self-start min-h-11 justify-center px-3"
-                    >
-                      <Text className="text-primary font-brand-medium text-[13px]">
-                        Retry course activity
-                      </Text>
-                    </Pressable>
-                  </View>
-                ) : null}
-                {visibleCourses.length ? (
-                  visibleCourses.map((course) => (
-                    <CourseCard
-                      key={course.id}
-                      course={course}
-                      progress={
-                        activityRequest.state.status === "loading"
-                          ? undefined
-                          : (activity?.progressByCourseId.get(course.id) ??
-                            null)
-                      }
-                    />
-                  ))
-                ) : (
-                  <LearningStatus
-                    state={state}
-                    retry={retry}
-                    empty={
-                      activeFilter === "All"
-                        ? "No matching courses."
-                        : "No courses match this filter on this page."
-                    }
-                    centered
-                  />
-                )}
-              </>
-            )}
+              <Pressable
+                accessibilityRole="button"
+                onPress={activityRequest.retry}
+                hitSlop={8}
+                className="self-start min-h-11 justify-center px-3"
+              >
+                <Text className="text-primary font-brand-medium text-[13px]">
+                  Retry course activity
+                </Text>
+              </Pressable>
+            </View>
+          ) : undefined
+        }
+        ListEmptyComponent={
+          waitingForFilteredActivity ? (
+            <LearningStatus
+              state={activityRequest.state}
+              retry={activityRequest.retry}
+              empty="Loading course activity."
+              centered
+            />
+          ) : (
+            <LearningStatus
+              state={state}
+              retry={retry}
+              empty={
+                state.status !== "success"
+                  ? "Courses are unavailable."
+                  : activeFilter === "All"
+                    ? "No matching courses."
+                    : "No courses match this filter on this page."
+              }
+              centered
+            />
+          )
+        }
+        ListFooterComponent={
+          state.status === "success" ? (
             <LearningPagination
               {...state.data}
               onPageChange={(page) =>
                 setSearch((current) => ({ ...current, page }))
               }
             />
-          </>
-        ) : (
-          <LearningStatus
-            state={state}
-            retry={retry}
-            empty="Courses are unavailable."
-            centered
-          />
-        )}
-      </ScrollView>
+          ) : undefined
+        }
+      />
     </PrimaryTabScreen>
   );
 }

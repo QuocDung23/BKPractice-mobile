@@ -10,8 +10,7 @@ import type {
 } from "@/domain/learning";
 import type { QuizProgressCollection } from "@/domain/quiz";
 
-import type { ChapterActivityFilter } from "./constant";
-import type { ChapterActivityTab } from "./chapter-detail-header";
+import type { ChapterActivityFilter, ChapterActivityTab } from "@/stores/learning-filters";
 
 type ChapterActivityListProps = {
   chapter: CourseChapter;
@@ -44,7 +43,6 @@ export function ChapterActivityList({
           quizzes={chapter.quizzes}
           filter={filter}
           progress={quizProgress.state}
-          retryProgress={quizProgress.retry}
         />
       )}
     </View>

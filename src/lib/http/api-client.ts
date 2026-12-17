@@ -5,7 +5,7 @@ import {
   AuthFailure,
   type AuthFailureCode,
   type AuthTokens,
-} from "@/domain/auth";
+} from "@/domain/auth/types";
 
 import { apiBaseUrl } from "./config";
 import { apiFailureFor } from "./failure";

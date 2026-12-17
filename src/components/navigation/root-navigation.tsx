@@ -8,17 +8,24 @@ import {
   JetBrainsMono_500Medium,
   JetBrainsMono_700Bold,
 } from "@expo-google-fonts/jetbrains-mono";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { router, Stack, useSegments } from "expo-router";
+import { router, Stack, usePathname, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, type ReactElement } from "react";
-import { ActivityIndicator, Platform, View } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
+import { useEffect, useState, type ReactElement } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useSessionRestore } from "@/hooks/auth";
 import { Brands } from "@/lib/themes";
 import { AuthSessionProvider, useAuthSession } from "@/stores/auth-session";
+
+import { BottomNavigation, PRIMARY_TABS } from "./bottom-navigation";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -33,10 +40,18 @@ const PUBLIC_ROUTES = new Set([
 
 function AppNavigator(): ReactElement {
   useSessionRestore();
-  const reduceMotion = useReducedMotion();
-  const { status, notice } = useAuthSession();
+  const { session, status, notice } = useAuthSession();
+  const queryClient = useQueryClient();
+  const userId = session?.user.userId;
+  useEffect(() => {
+    if (!userId) return;
+    return () => queryClient.removeQueries({ queryKey: ["courses", userId] });
+  }, [queryClient, userId]);
+  const pathname = usePathname();
+  const primaryTab = PRIMARY_TABS.find((tab) => tab.href === pathname);
   const segments = useSegments();
-  const currentRoute = segments[0] ?? "";
+  const currentRoute =
+    segments.find((segment) => !segment.startsWith("(")) ?? "";
   const isPublicRoute = PUBLIC_ROUTES.has(currentRoute);
   const isRootRoute = !segments.length;
   const showGate =
@@ -44,9 +59,7 @@ function AppNavigator(): ReactElement {
 
   useEffect(() => {
     if (status === "loading") return;
-    if (
-      status === "signedOut" && (!isPublicRoute || (notice && isRootRoute))
-    ) {
+    if (status === "signedOut" && (!isPublicRoute || (notice && isRootRoute))) {
       router.replace("/sign-in");
       return;
     }
@@ -59,17 +72,13 @@ function AppNavigator(): ReactElement {
 
   function getTabOptions({ route }: { route: { params?: object } }) {
     const { params } = route;
-    const direction = params && "tabSwipe" in params ? params.tabSwipe : undefined;
-    if (direction !== "left" && direction !== "right") {
+    if (!params || !("tabFrom" in params) || typeof params.tabFrom !== "string") {
       return { gestureEnabled: false };
     }
 
-    const forwardAnimation = Platform.OS === "ios" ? "simple_push" : "slide_from_right";
-    const swipeAnimation = direction === "left" ? forwardAnimation : "slide_from_left";
     return {
       gestureEnabled: false,
-      animation: reduceMotion ? "none" : swipeAnimation,
-      animationDuration: 280,
+      animation: "none",
     } as const;
   }
 
@@ -82,27 +91,39 @@ function AppNavigator(): ReactElement {
         }}
       >
         <Stack.Screen name="index" />
-        <Stack.Screen name="onboarding" />
-        <Stack.Screen name="sign-in" />
-        <Stack.Screen name="forgot-password" />
-        <Stack.Screen name="auth/callback" />
+        <Stack.Screen name="(onboarding)/onboarding" />
+
+        <Stack.Screen name="(auth)/sign-in" />
+        <Stack.Screen name="(auth)/forgot-password" />
+        <Stack.Screen name="(auth)/auth/callback" />
+
         <Stack.Protected guard={status === "signedIn"}>
           <Stack.Screen name="home" options={getTabOptions} />
-          <Stack.Screen name="courses" options={getTabOptions} />
-          <Stack.Screen name="course-detail" />
-          <Stack.Screen name="lesson" />
-          <Stack.Screen name="problems" />
-          <Stack.Screen name="problem-detail" />
-          <Stack.Screen name="submission-result" />
-          <Stack.Screen name="quizzes" />
-          <Stack.Screen name="quiz-question" />
-          <Stack.Screen name="quiz-result" />
-          <Stack.Screen name="ranking" options={getTabOptions} />
-          <Stack.Screen name="profile" options={getTabOptions} />
-          <Stack.Screen name="profile-edit" />
-          <Stack.Screen name="change-password" />
+          <Stack.Screen name="(auth)/change-password" />
+
+          <Stack.Screen name="(courses)/courses" options={getTabOptions} />
+          <Stack.Screen name="(courses)/course-detail" />
+          <Stack.Screen name="(courses)/lesson" />
+
+          <Stack.Screen name="(problems)/problems" />
+          <Stack.Screen name="(problems)/problem-detail" />
+          <Stack.Screen name="(problems)/submission-result" />
+
+          <Stack.Screen name="(quiz)/quizzes" />
+          <Stack.Screen name="(quiz)/quiz-question" />
+          <Stack.Screen name="(quiz)/quiz-result" />
+
+          <Stack.Screen name="(ranking)/ranking" options={getTabOptions} />
+
+          <Stack.Screen name="(profile)/profile" options={getTabOptions} />
+          <Stack.Screen name="(profile)/profile-edit" />
         </Stack.Protected>
+
+        <Stack.Screen name="(quiz)/rank-up-preview" />
       </Stack>
+      {status === "signedIn" && primaryTab ? (
+        <BottomNavigation active={primaryTab.label} />
+      ) : null}
       {showGate ? (
         <View
           accessibilityLabel="Checking your session"
@@ -116,6 +137,7 @@ function AppNavigator(): ReactElement {
 }
 
 export function RootNavigation(): ReactElement | null {
+  const [queryClient] = useState(() => new QueryClient());
   const [fontsLoaded, fontError] = useFonts({
     Inter_300Light,
     Inter_400Regular,
@@ -132,9 +154,13 @@ export function RootNavigation(): ReactElement | null {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <AuthSessionProvider>
-      <StatusBar style="dark" />
-      <AppNavigator />
-    </AuthSessionProvider>
+    <GestureHandlerRootView>
+      <AuthSessionProvider>
+        <StatusBar style="dark" />
+        <QueryClientProvider client={queryClient}>
+          <AppNavigator />
+        </QueryClientProvider>
+      </AuthSessionProvider>
+    </GestureHandlerRootView>
   );
 }

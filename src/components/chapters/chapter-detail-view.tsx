@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState, type ReactElement } from "react";
-import { ScrollView, View } from "react-native";
+import { useCallback, useRef, useState, type ReactElement } from "react";
+import { View } from "react-native";
+import Animated from "react-native-reanimated";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -8,14 +9,13 @@ import {
 
 import type { CourseChapter, CourseProgress } from "@/domain/courses";
 import type { LearningRequest } from "@/domain/learning";
+import { useFilterTransition } from "@/hooks/use-filter-transition";
 import { useQuizProgress } from "@/hooks/quiz";
 
+import { useLearningFilters, type ChapterActivityTab } from "@/stores/learning-filters";
+
 import { ChapterActivityList } from "./chapter-activity-list";
-import type { ChapterActivityFilter } from "./constant";
-import {
-  ChapterDetailHeader,
-  type ChapterActivityTab,
-} from "./chapter-detail-header";
+import { ChapterDetailHeader } from "./chapter-detail-header";
 
 type ChapterDetailViewProps = {
   chapter: CourseChapter;
@@ -33,17 +33,20 @@ export function ChapterDetailView({
   onBack,
 }: ChapterDetailViewProps): ReactElement {
   const [activeTab, setActiveTab] = useState<ChapterActivityTab>("problems");
-  const [filter, setFilter] = useState<ChapterActivityFilter>("All");
+  const filter = useLearningFilters(
+    (state) => state.chapterFilters[chapter.id]?.[activeTab] ?? "All",
+  );
+  const resultsStyle = useFilterTransition(`${activeTab}:${filter}`);
+  const setChapterFilter = useLearningFilters((state) => state.setChapterFilter);
   const [isDifficultyFilterOpen, setIsDifficultyFilterOpen] = useState(false);
   const insets = useSafeAreaInsets();
-  const quizProgress = useQuizProgress(
-    chapter.quizzes.map((quiz) => quiz.id),
-    activeTab === "quizzes",
-  );
+  const quizProgress = useQuizProgress(chapter.quizzes.map((quiz) => quiz.id));
   const retryQuizProgress = quizProgress.retry;
+  const hasFocused = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      retryQuizProgress();
+      if (hasFocused.current) retryQuizProgress();
+      hasFocused.current = true;
       retryActivityProgress();
     }, [retryActivityProgress, retryQuizProgress]),
   );
@@ -60,14 +63,14 @@ export function ChapterDetailView({
           activeTab={activeTab}
           filter={filter}
           isDifficultyFilterOpen={isDifficultyFilterOpen}
+          onToggleDifficultyFilter={() => setIsDifficultyFilterOpen((open) => !open)}
           onTabChange={setActiveTab}
-          onFilterChange={setFilter}
-          onToggleDifficultyFilter={() =>
-            setIsDifficultyFilterOpen((open) => !open)
-          }
+          onFilterChange={(value) => setChapterFilter(chapter.id, activeTab, value)}
           onBack={onBack}
         />
-        <ScrollView
+        <Animated.ScrollView
+          style={resultsStyle}
+          key={activeTab}
           className="flex-1 bg-background"
           keyboardShouldPersistTaps="handled"
           contentContainerClassName="grow gap-3 px-5 pt-4"
@@ -81,7 +84,7 @@ export function ChapterDetailView({
             retryActivityProgress={retryActivityProgress}
             quizProgress={quizProgress}
           />
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
     </SafeAreaView>
   );
